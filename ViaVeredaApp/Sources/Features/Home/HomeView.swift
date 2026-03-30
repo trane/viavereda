@@ -22,6 +22,8 @@ struct HomeView: View {
 
                     statsCard
 
+                    sessionTypeIndicator
+
                     Button {
                         Task {
                             if let vm = viewModel {
@@ -113,6 +115,40 @@ struct HomeView: View {
             .frame(height: 56)
             .background(theme.primary)
             .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    @ViewBuilder
+    private var sessionTypeIndicator: some View {
+        VStack(spacing: 12) {
+            // Show the due count for the effective session type
+            Text(sessionTypeDescription)
+                .font(.headline)
+                .foregroundStyle(theme.text)
+                .accessibilityIdentifier("sessionTypeIndicator")
+
+            // Show switch button only when both types have due cards
+            if viewModel?.canSwitchSessionType == true {
+                Button {
+                    viewModel?.switchSessionType()
+                } label: {
+                    Text(viewModel?.alternativeSessionTypeLabel ?? "")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.accent)
+                }
+                .accessibilityIdentifier("sessionTypeSwitchButton")
+            }
+        }
+    }
+
+    private var sessionTypeDescription: String {
+        guard let vm = viewModel else { return "" }
+        let count = vm.effectiveDueCount
+        switch vm.effectiveSessionType {
+        case .conjugation:
+            return "\(count) conjugation card\(count == 1 ? "" : "s") due"
+        case .vocabulary:
+            return "\(count) vocabulary card\(count == 1 ? "" : "s") due"
+        }
     }
 }
 

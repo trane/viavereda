@@ -17,6 +17,9 @@ public final class SettingsViewModel {
     private(set) var cardsPerSession: Int = 10
     private(set) var language: AppLanguage = .portuguese
     private(set) var knowledgeScore: Double = 0.0
+    private(set) var conjugationPracticeEnabled: Bool = true
+    private(set) var vocabularyPracticeEnabled: Bool = true
+    private(set) var vocabCEFRLevel: CEFRLevel = .b1
 
     public init(settingsRepository: SettingsRepository, appDependencies: AppDependencies? = nil) {
         self.settingsRepository = settingsRepository
@@ -56,12 +59,36 @@ public final class SettingsViewModel {
         }
     }
 
+    func updateConjugationPracticeEnabled(_ enabled: Bool) {
+        conjugationPracticeEnabled = enabled
+        Task {
+            await saveSettings()
+        }
+    }
+
+    func updateVocabularyPracticeEnabled(_ enabled: Bool) {
+        vocabularyPracticeEnabled = enabled
+        Task {
+            await saveSettings()
+        }
+    }
+
+    func updateVocabCEFRLevel(_ level: CEFRLevel) {
+        vocabCEFRLevel = level
+        Task {
+            await saveSettings()
+        }
+    }
+
     private func saveSettings() async {
         do {
             var settings = try await settingsRepository.getSettings()
             settings.selectedPresetId = selectedPresetId
             settings.cardsPerSession = cardsPerSession
             settings.language = language
+            settings.conjugationPracticeEnabled = conjugationPracticeEnabled
+            settings.vocabularyPracticeEnabled = vocabularyPracticeEnabled
+            settings.vocabMaxCEFRLevel = vocabCEFRLevel
             try await settingsRepository.saveSettings(settings)
         } catch {
             print("Error saving settings: \(error)")
@@ -74,11 +101,17 @@ public final class SettingsViewModel {
             selectedPresetId = settings.selectedPresetId
             cardsPerSession = settings.cardsPerSession
             language = settings.language
+            conjugationPracticeEnabled = settings.conjugationPracticeEnabled
+            vocabularyPracticeEnabled = settings.vocabularyPracticeEnabled
+            vocabCEFRLevel = settings.vocabMaxCEFRLevel
         } catch {
             print("Error loading settings: \(error)")
             selectedPresetId = nil
             cardsPerSession = 10
             language = .portuguese
+            conjugationPracticeEnabled = true
+            vocabularyPracticeEnabled = true
+            vocabCEFRLevel = .b1
         }
     }
 

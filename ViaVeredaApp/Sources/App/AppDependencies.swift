@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import SwiftData
 import ViaVeredaCore
@@ -21,6 +22,7 @@ public final class AppDependencies {
     public let progressTracker: ProgressTracker
     public let statsCalculator: StatsCalculator
     public let analyticsService: PracticeAnalyticsService
+    public let speechService: SpeechSynthesisService
 
     // State
     public private(set) var currentLanguage: AppLanguage = .portuguese
@@ -64,6 +66,7 @@ public final class AppDependencies {
         self.progressTracker = DefaultProgressTracker()
         self.cardSelector = DefaultCardSelector()
         self.statsCalculator = DefaultStatsCalculator()
+        self.speechService = AVSpeechSynthesisService()
         self.sessionCoordinator = DefaultSessionCoordinator(
             cardPresenter: cardPresenter,
             progressTracker: progressTracker,
@@ -124,6 +127,17 @@ public final class AppDependencies {
         SettingsViewModel(
             settingsRepository: settingsRepository,
             appDependencies: self
+        )
+    }
+
+    public func makeVocabPracticeSessionViewModel() -> VocabPracticeSessionViewModel {
+        VocabPracticeSessionViewModel(
+            sessionCoordinator: DefaultVocabSessionCoordinator(),
+            answerValidator: DefaultVocabAnswerValidator(),
+            practiceRepository: practiceRepository,
+            statsRepository: statsRepository,
+            statsCalculator: statsCalculator,
+            speechService: speechService
         )
     }
 

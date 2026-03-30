@@ -692,4 +692,218 @@ struct StatsCalculatorTests {
         // 2 mastered out of 3 = 66.67%
         #expect(abs(mastery - 66.67) < 0.01)
     }
+
+    // MARK: - Vocabulary Mastery Calculation Tests
+
+    func makeTestVocabCard(
+        id: String = "casa-001",
+        baseWord: String = "casa",
+        gender: Gender = .feminine,
+        cefrLevel: CEFRLevel = .a1
+    ) -> VocabCard {
+        VocabCard(
+            id: id,
+            baseWord: baseWord,
+            gender: gender,
+            cefrLevel: cefrLevel,
+            meanings: [VocabMeaning(english: "house", cefrLevel: .a1)]
+        )
+    }
+
+    func makeVocabRecord(
+        cardId: String = "casa-001",
+        easeFactor: Double = 2.5,
+        interval: Int = 0,
+        lastPracticedDate: Date? = nil
+    ) -> PracticeRecord {
+        var record = PracticeRecord(
+            cardId: cardId,
+            cardType: .vocabulary,
+            isIrregular: false
+        )
+        record.easeFactor = easeFactor
+        record.interval = interval
+        record.lastPracticedDate = lastPracticedDate
+        return record
+    }
+
+    @Test("calculateVocabMastery returns 0 for empty card list")
+    func vocabMasteryEmptyCards() {
+        let calculator = DefaultStatsCalculator()
+        let cards: [VocabCard] = []
+        let records: [PracticeRecord] = []
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        #expect(mastery == 0.0)
+    }
+
+    @Test("calculateVocabMastery returns 0 when no cards are mastered")
+    func vocabMasteryNoMastery() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "casa-001", baseWord: "casa"),
+            makeTestVocabCard(id: "carro-001", baseWord: "carro", gender: .masculine),
+            makeTestVocabCard(id: "livro-001", baseWord: "livro", gender: .masculine)
+        ]
+        let records = [
+            makeVocabRecord(cardId: "casa-001", interval: 1),
+            makeVocabRecord(cardId: "carro-001", interval: 6),
+            makeVocabRecord(cardId: "livro-001", interval: 14)
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        #expect(mastery == 0.0)
+    }
+
+    @Test("calculateVocabMastery returns 100 when all cards are mastered")
+    func vocabMasteryFullMastery() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "casa-001", baseWord: "casa"),
+            makeTestVocabCard(id: "carro-001", baseWord: "carro", gender: .masculine)
+        ]
+        let records = [
+            makeVocabRecord(cardId: "casa-001", interval: 21),
+            makeVocabRecord(cardId: "carro-001", interval: 35)
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        #expect(mastery == 100.0)
+    }
+
+    @Test("calculateVocabMastery calculates correct percentage for partial mastery")
+    func vocabMasteryPartial() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "casa-001", baseWord: "casa"),
+            makeTestVocabCard(id: "carro-001", baseWord: "carro", gender: .masculine),
+            makeTestVocabCard(id: "livro-001", baseWord: "livro", gender: .masculine),
+            makeTestVocabCard(id: "mesa-001", baseWord: "mesa")
+        ]
+        let records = [
+            makeVocabRecord(cardId: "casa-001", interval: 21),  // Mastered
+            makeVocabRecord(cardId: "carro-001", interval: 6),  // Not mastered
+            makeVocabRecord(cardId: "livro-001", interval: 35), // Mastered
+            makeVocabRecord(cardId: "mesa-001", interval: 1)    // Not mastered
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        // 2 mastered out of 4 = 50%
+        #expect(mastery == 50.0)
+    }
+
+    @Test("calculateVocabMastery treats cards without records as not mastered")
+    func vocabMasteryMissingRecords() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "casa-001", baseWord: "casa"),
+            makeTestVocabCard(id: "carro-001", baseWord: "carro", gender: .masculine),
+            makeTestVocabCard(id: "livro-001", baseWord: "livro", gender: .masculine)
+        ]
+        let records = [
+            makeVocabRecord(cardId: "casa-001", interval: 21)  // Only one mastered
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        // 1 mastered out of 3 = 33.33%
+        #expect(abs(mastery - 33.33) < 0.01)
+    }
+
+    @Test("calculateVocabMastery uses interval >= 21 threshold")
+    func vocabMasteryThreshold() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "card-20", baseWord: "word1"),
+            makeTestVocabCard(id: "card-21", baseWord: "word2"),
+            makeTestVocabCard(id: "card-22", baseWord: "word3")
+        ]
+        let records = [
+            makeVocabRecord(cardId: "card-20", interval: 20),  // Not mastered (below threshold)
+            makeVocabRecord(cardId: "card-21", interval: 21),  // Mastered (at threshold)
+            makeVocabRecord(cardId: "card-22", interval: 22)   // Mastered (above threshold)
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        // 2 mastered out of 3 = 66.67%
+        #expect(abs(mastery - 66.67) < 0.01)
+    }
+
+    @Test("calculateVocabMastery only considers vocabulary card records")
+    func vocabMasteryOnlyVocabRecords() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestVocabCard(id: "casa-001", baseWord: "casa"),
+            makeTestVocabCard(id: "carro-001", baseWord: "carro", gender: .masculine)
+        ]
+        // Include a conjugation record that happens to match a vocab card ID
+        var conjRecord = PracticeRecord(cardId: "casa-001", cardType: .conjugation, isIrregular: false)
+        conjRecord.interval = 30  // Would be mastered if considered
+
+        let records = [
+            conjRecord,  // This should be ignored for vocab mastery
+            makeVocabRecord(cardId: "carro-001", interval: 21)  // Mastered
+        ]
+
+        let mastery = calculator.calculateVocabMastery(
+            practiceRecords: records,
+            vocabCards: cards
+        )
+
+        // Only carro-001 is mastered (1 out of 2 = 50%)
+        #expect(mastery == 50.0)
+    }
+
+    // MARK: - Conjugation Mastery Calculation Tests (alias for overall)
+
+    @Test("calculateConjugationMastery returns same result as calculateOverallMastery")
+    func conjugationMasterySameAsOverall() {
+        let calculator = DefaultStatsCalculator()
+        let cards = [
+            makeTestCard(id: "falar-presente", verbId: "falar", tense: .presente),
+            makeTestCard(id: "comer-presente", verbId: "comer", tense: .presente),
+            makeTestCard(id: "dormir-presente", verbId: "dormir", tense: .presente)
+        ]
+        let records = [
+            makeTestRecord(cardId: "falar-presente", interval: 21),
+            makeTestRecord(cardId: "comer-presente", interval: 6),
+            makeTestRecord(cardId: "dormir-presente", interval: 14)
+        ]
+
+        let conjugationMastery = calculator.calculateConjugationMastery(
+            practiceRecords: records,
+            cards: cards
+        )
+
+        let overallMastery = calculator.calculateOverallMastery(
+            practiceRecords: records,
+            cards: cards
+        )
+
+        // Should be equivalent
+        #expect(conjugationMastery == overallMastery)
+    }
 }

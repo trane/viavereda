@@ -1,0 +1,39 @@
+[
+  {
+    "title": "Login Flow",
+    "category": "auth",
+    "acceptance_criteria": [
+      "Users can enter email and password",
+      "Form validates email format before submission",
+      "Successful login redirects to dashboard"
+    ],
+    "context": {
+      "files": [{ "path": "src/auth/login.ts", "description": "Add login handler" }],
+      "notes": "Use bcrypt for password hashing"
+    }
+  },
+  {
+    "title": "Logout Flow",
+    "category": "auth",
+    "acceptance_criteria": ["Logout button clears session", "User is redirected to login page"],
+    "depends_on": [],
+    "context": {
+      "files": [{ "path": "src/auth/logout.ts", "description": "Add logout handler" }],
+      "notes": "Ensure all session data is cleared"
+    }
+  },
+  {
+    "title": "Session Management",
+    "category": "core",
+    "acceptance_criteria": [
+      "Sessions expire after 24 hours",
+      "Session tokens are cryptographically secure",
+      "Rate limiting blocks after 5 failed attempts"
+    ],
+    "depends_on": [],
+    "context": {
+      "files": [{ "path": "src/auth/session.ts", "description": "Implement session logic" }],
+      "notes": "Use secure random for tokens"
+    }
+  }
+]

@@ -72,3 +72,9 @@
 {"timestamp":"2026-01-09T18:55:51.860Z","feature_id":"prd-2025-01-06:phase-4:tense-browser-settings","status":"started","agent":"claude-code"}
 {"timestamp":"2026-01-09T19:36:46.957Z","feature_id":"prd-2025-01-06:phase-4:personalized-patterns","status":"started","agent":"claude-code"}
 {"timestamp":"2026-01-09T19:46:34.845Z","feature_id":"prd-2025-01-06:phase-4:personalized-patterns","status":"completed","agent":"claude-code","commit":"eed21c9"}
+{"timestamp": "2026-01-14T19:33:21Z", "type": "roadmap", "action": "parse_prd", "prd": "docs/plans/2026-01-14-vocab-mastery-feature.md", "features_generated": 18, "prd_hash": "d522e03"}
+{"timestamp": "2026-01-14T22:56:35Z", "feature_id": "vocab-d522e03-p1-001-vocab-models", "status": "completed", "agent": "claude-code", "commit": "62e2832"}
+{"timestamp": "2026-01-14T23:00:18Z", "feature_id": "vocab-d522e03-p1-002-anycard-enum", "status": "completed", "agent": "claude-code", "commit": "9b899a8"}
+{"timestamp": "2026-01-14T23:02:11Z", "feature_id": "vocab-d522e03-p1-003-csv-parser", "status": "completed", "agent": "claude-code", "commit": "8ca83e3"}
+{"timestamp": "2026-01-14T23:04:25Z", "feature_id": "vocab-d522e03-p6-001-test-vocab-dataset", "status": "completed", "agent": "claude-code", "commit": "4931463"}
+{"timestamp":"2026-01-14T23:20:05.000Z","feature_id":"vocab-d522e03-p1-004-tiered-generation","action":"completed","summary":"Implemented CEFR-tiered vocabulary card generation. Created generate-vocab-cards.ts script that parses vocab CSV, generates tiered cards for each CEFR level, validates cards, and outputs to data/vocab-data.json. Added 23 unit tests for the new functionality. All acceptance criteria met.","files_changed":["scripts/generate-vocab-cards.ts","scripts/tests/generate-vocab-cards.test.ts","data/vocab-data.json"]}

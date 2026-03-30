@@ -32,6 +32,21 @@ struct SettingsView: View {
                     Text("settings.language")
                 }
 
+                // Vocabulary Level
+                Section {
+                    if let vm = viewModel {
+                        CEFRLevelPickerView(
+                            title: "settings.vocab.level.description",
+                            selectedLevel: Binding(
+                                get: { vm.vocabCEFRLevel },
+                                set: { vm.updateVocabCEFRLevel($0) }
+                            )
+                        )
+                    }
+                } header: {
+                    Text("settings.vocab.level")
+                }
+
                 // Preset selection
                 Section {
                     if let vm = viewModel {
@@ -68,6 +83,31 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("settings.session")
+                }
+
+                // Practice Types
+                Section {
+                    if let vm = viewModel {
+                        Toggle(isOn: Binding(
+                            get: { vm.conjugationPracticeEnabled },
+                            set: { vm.updateConjugationPracticeEnabled($0) }
+                        )) {
+                            Text("settings.practice.conjugations")
+                                .foregroundStyle(theme.text)
+                        }
+                        .accessibilityIdentifier("conjugationPracticeToggle")
+
+                        Toggle(isOn: Binding(
+                            get: { vm.vocabularyPracticeEnabled },
+                            set: { vm.updateVocabularyPracticeEnabled($0) }
+                        )) {
+                            Text("settings.practice.vocabulary")
+                                .foregroundStyle(theme.text)
+                        }
+                        .accessibilityIdentifier("vocabularyPracticeToggle")
+                    }
+                } header: {
+                    Text("settings.practice.types")
                 }
 
                 // Reference

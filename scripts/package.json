@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/**/*.test.ts",
+    "test": "node --test tests/**/*.test.ts roadmapping/__tests__/*.test.ts",
+    "test:roadmapping": "node --test roadmapping/__tests__/*.test.ts",
+    "test:roadmapping:unit": "node --test roadmapping/__tests__/unit.test.ts",
     "typecheck": "tsgo --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

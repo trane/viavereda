@@ -11,6 +11,7 @@ public actor AppDataCache {
     public static let shared = AppDataCache()
 
     private var cards: [ConjugationCard]?
+    private var vocabCards: [VocabCard]?
     private var presets: [Preset]?
     private var isLoading = false
     private var loadContinuations: [CheckedContinuation<Void, Never>] = []
@@ -71,17 +72,26 @@ public actor AppDataCache {
             let parseStart = CFAbsoluteTimeGetCurrent()
             let (parsedCards, parsedPresets) = try parseAppData(from: data)
             let parseTime = (CFAbsoluteTimeGetCurrent() - parseStart) * 1000
-            print("⏱️ [AppDataCache] Parse: \(String(format: "%.2f", parseTime))ms")
+            print("⏱️ [AppDataCache] Parse conjugation: \(String(format: "%.2f", parseTime))ms")
 
             self.cards = parsedCards
             self.presets = parsedPresets
 
+            // 3. Load vocab cards from separate file
+            let vocabStart = CFAbsoluteTimeGetCurrent()
+            let parsedVocabCards = loadVocabCardsFromBundle()
+            let vocabTime = (CFAbsoluteTimeGetCurrent() - vocabStart) * 1000
+            print("⏱️ [AppDataCache] Parse vocab: \(String(format: "%.2f", vocabTime))ms (\(parsedVocabCards.count) cards)")
+
+            self.vocabCards = parsedVocabCards
+
             let totalTime = (CFAbsoluteTimeGetCurrent() - totalStart) * 1000
             print("⏱️ ═══════════════════════════════════════════════════════════")
             print("⏱️ [AppDataCache] preload() TOTAL: \(String(format: "%.2f", totalTime))ms")
-            print("⏱️   File I/O: \(String(format: "%7.2f", ioTime))ms")
-            print("⏱️   Parse:    \(String(format: "%7.2f", parseTime))ms")
-            print("⏱️   Result:   \(parsedCards.count) cards, \(parsedPresets.count) presets")
+            print("⏱️   File I/O:      \(String(format: "%7.2f", ioTime))ms")
+            print("⏱️   Parse conj:    \(String(format: "%7.2f", parseTime))ms")
+            print("⏱️   Parse vocab:   \(String(format: "%7.2f", vocabTime))ms")
+            print("⏱️   Result:   \(parsedCards.count) conjugation cards, \(parsedVocabCards.count) vocab cards, \(parsedPresets.count) presets")
             print("⏱️ ═══════════════════════════════════════════════════════════")
 
         } catch {
@@ -108,6 +118,14 @@ public actor AppDataCache {
         return presets ?? []
     }
 
+    /// Get cached vocab cards. Waits for preload if not yet complete.
+    public func getVocabCards() async -> [VocabCard] {
+        if vocabCards == nil {
+            await preload()
+        }
+        return vocabCards ?? []
+    }
+
     /// Check if data is loaded (non-blocking)
     public func isLoaded() -> Bool {
         cards != nil
@@ -127,5 +145,15 @@ public actor AppDataCache {
         let cards = try CardLoader.loadConjugationCardsFromAppData(from: data)
         let presets = try CardLoader.loadPresetsFromAppData(from: data)
         return (cards, presets)
+    }
+
+    /// Load vocab cards from the vocab-data.json file in the bundle
+    private func loadVocabCardsFromBundle() -> [VocabCard] {
+        do {
+            return try VocabCardLoader.loadVocabCards(fromBundle: Bundle.main, fileName: "vocab-data")
+        } catch {
+            print("⚠️ [AppDataCache] Vocab data not found or invalid: \(error)")
+            return []
+        }
     }
 }

@@ -223,6 +223,76 @@ final class StatsViewTests: XCTestCase {
         XCTAssertGreaterThan(images.count, 0, "Should have flag images")
     }
 
+    // MARK: - Per-Type Mastery Tests
+
+    func testMasteryBreakdownDisplaysConjugationPercentage() throws {
+        // Given: A view model with 45% conjugation mastery
+        let viewModel = MockStatsViewModel(conjugationMastery: 45.0, vocabMastery: 38.0)
+        let theme = BrazilianTheme()
+
+        // When: We render the MasteryBreakdownView
+        let view = MasteryBreakdownView(
+            conjugationMastery: viewModel.conjugationMastery,
+            vocabMastery: viewModel.vocabMastery
+        ).environment(\.theme, theme)
+
+        // Then: It should display the conjugation percentage
+        let texts = try view.inspect().findAll(ViewType.Text.self)
+        let textContents = try texts.map { try $0.string() }
+        XCTAssertTrue(textContents.contains("45%"), "Should display conjugation mastery percentage")
+    }
+
+    func testMasteryBreakdownDisplaysVocabPercentage() throws {
+        // Given: A view model with 38% vocabulary mastery
+        let viewModel = MockStatsViewModel(conjugationMastery: 45.0, vocabMastery: 38.0)
+        let theme = BrazilianTheme()
+
+        // When: We render the MasteryBreakdownView
+        let view = MasteryBreakdownView(
+            conjugationMastery: viewModel.conjugationMastery,
+            vocabMastery: viewModel.vocabMastery
+        ).environment(\.theme, theme)
+
+        // Then: It should display the vocabulary percentage
+        let texts = try view.inspect().findAll(ViewType.Text.self)
+        let textContents = try texts.map { try $0.string() }
+        XCTAssertTrue(textContents.contains("38%"), "Should display vocabulary mastery percentage")
+    }
+
+    func testMasteryBreakdownDisplaysLabels() throws {
+        // Given: A view model with mastery values
+        let viewModel = MockStatsViewModel(conjugationMastery: 50.0, vocabMastery: 60.0)
+        let theme = BrazilianTheme()
+
+        // When: We render the MasteryBreakdownView
+        let view = MasteryBreakdownView(
+            conjugationMastery: viewModel.conjugationMastery,
+            vocabMastery: viewModel.vocabMastery
+        ).environment(\.theme, theme)
+
+        // Then: It should display the type labels
+        let texts = try view.inspect().findAll(ViewType.Text.self)
+        let textContents = try texts.map { try $0.string() }
+        XCTAssertTrue(textContents.contains("Conjugations"), "Should display 'Conjugations' label")
+        XCTAssertTrue(textContents.contains("Vocabulary"), "Should display 'Vocabulary' label")
+    }
+
+    func testMasteryBreakdownHasProgressViews() throws {
+        // Given: A view model with mastery values
+        let viewModel = MockStatsViewModel(conjugationMastery: 75.0, vocabMastery: 25.0)
+        let theme = BrazilianTheme()
+
+        // When: We render the MasteryBreakdownView
+        let view = MasteryBreakdownView(
+            conjugationMastery: viewModel.conjugationMastery,
+            vocabMastery: viewModel.vocabMastery
+        ).environment(\.theme, theme)
+
+        // Then: It should contain two ProgressViews (one for each type)
+        let progressViews = try view.inspect().findAll(ViewType.ProgressView.self)
+        XCTAssertEqual(progressViews.count, 2, "Should have two progress views")
+    }
+
     // MARK: - Test Helpers
 
     private func createMockCalendarData(days: Int) -> [CalendarDay] {
@@ -251,14 +321,18 @@ final class StatsViewTests: XCTestCase {
 @Observable
 class MockStatsViewModel {
     var currentStreak: Int = 0
+    var conjugationMastery: Double = 0.0
+    var vocabMastery: Double = 0.0
     var tenseMastery: [Tense: Double] = [:]
     var weakVerbs: [WeakVerb]
     var calendarData: [CalendarDay] = []
     var totalCardsCompleted: Int = 0
     var averageCardsPerDay: Double = 0.0
 
-    init(weakVerbs: [WeakVerb]) {
+    init(weakVerbs: [WeakVerb] = [], conjugationMastery: Double = 0.0, vocabMastery: Double = 0.0) {
         self.weakVerbs = weakVerbs
+        self.conjugationMastery = conjugationMastery
+        self.vocabMastery = vocabMastery
     }
 }
 

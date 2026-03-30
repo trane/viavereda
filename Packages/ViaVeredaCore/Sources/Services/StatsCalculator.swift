@@ -7,6 +7,10 @@ public protocol StatsCalculator: Sendable {
                               cards: [ConjugationCard]) -> [Tense: Double]
     func calculateOverallMastery(practiceRecords: [PracticeRecord],
                                 cards: [ConjugationCard]) -> Double
+    func calculateConjugationMastery(practiceRecords: [PracticeRecord],
+                                    cards: [ConjugationCard]) -> Double
+    func calculateVocabMastery(practiceRecords: [PracticeRecord],
+                              vocabCards: [VocabCard]) -> Double
     func findWeakVerbs(practiceRecords: [PracticeRecord],
                       cards: [ConjugationCard], limit: Int) -> [WeakVerb]
 }
@@ -92,6 +96,35 @@ public struct DefaultStatsCalculator: StatsCalculator, Sendable {
         }
 
         return Double(masteredCount) / Double(cards.count) * 100.0
+    }
+
+    public func calculateConjugationMastery(
+        practiceRecords: [PracticeRecord],
+        cards: [ConjugationCard]
+    ) -> Double {
+        // Conjugation mastery is the same as overall mastery for conjugation cards
+        return calculateOverallMastery(practiceRecords: practiceRecords, cards: cards)
+    }
+
+    public func calculateVocabMastery(
+        practiceRecords: [PracticeRecord],
+        vocabCards: [VocabCard]
+    ) -> Double {
+        guard !vocabCards.isEmpty else { return 0.0 }
+
+        // Filter to only vocabulary practice records
+        let vocabRecords = practiceRecords.filter { $0.cardType == .vocabulary }
+
+        var masteredCount = 0
+        for card in vocabCards {
+            // Check if mastered (interval >= 21 days) - same threshold as conjugation
+            if let record = vocabRecords.first(where: { $0.cardId == card.id }),
+               record.interval >= 21 {
+                masteredCount += 1
+            }
+        }
+
+        return Double(masteredCount) / Double(vocabCards.count) * 100.0
     }
 
     public func findWeakVerbs(

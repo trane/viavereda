@@ -26,7 +26,7 @@ final class NavigationRouterTests: XCTestCase {
     func testNavigateToPracticeAppendsToPath() async throws {
         // Given: A NavigationRouter
         let router = NavigationRouter()
-        let testCards: [ConjugationCard] = []
+        let testCards: [AnyCard] = []
 
         // When: Navigating to practice
         router.navigateToPractice(cards: testCards)

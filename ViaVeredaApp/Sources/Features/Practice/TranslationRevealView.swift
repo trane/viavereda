@@ -36,6 +36,7 @@ struct TranslationRevealView: View {
                     .font(.subheadline)
                     .foregroundStyle(theme.secondaryText)
                     .multilineTextAlignment(.center)
+                    .lineLimit(nil)
                     .accessibilityIdentifier("translationNatural")
             } else {
                 EmptyView()

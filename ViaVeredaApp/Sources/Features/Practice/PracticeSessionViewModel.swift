@@ -148,6 +148,7 @@ public final class PracticeSessionViewModel {
 
             // Load all cards from cache (preloaded at app launch via async actor)
             let allCards = await AppDataCache.shared.getCards()
+            let allVocabCards = await AppDataCache.shared.getVocabCards()
             let allRecords = try await practiceRepository.getAllRecords()
 
             // Calculate new streak
@@ -164,10 +165,14 @@ public final class PracticeSessionViewModel {
                 cards: allCards
             )
 
-            // Calculate overall mastery
-            let overallMastery = statsCalculator.calculateOverallMastery(
+            // Calculate per-type mastery
+            let conjugationMastery = statsCalculator.calculateConjugationMastery(
                 practiceRecords: allRecords,
                 cards: allCards
+            )
+            let vocabMastery = statsCalculator.calculateVocabMastery(
+                practiceRecords: allRecords,
+                vocabCards: allVocabCards
             )
 
             // Find weak verbs
@@ -180,7 +185,8 @@ public final class PracticeSessionViewModel {
             // Update and save stats
             currentStats.currentStreak = newStreak
             currentStats.lastPracticeDate = Date()
-            currentStats.overallMastery = overallMastery
+            currentStats.conjugationMastery = conjugationMastery
+            currentStats.vocabMastery = vocabMastery
             currentStats.tenseMastery = Dictionary(uniqueKeysWithValues: tenseMastery.map { ($0.key.rawValue, $0.value) })
             currentStats.weakVerbIds = weakVerbs.map { $0.verbId } // Backward compatibility
             currentStats.weakVerbs = weakVerbs

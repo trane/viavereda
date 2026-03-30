@@ -70,9 +70,9 @@ final class PracticeSessionViewTests: XCTestCase {
 
     // MARK: - Test Helpers
 
-    private func createMockCards() -> [ConjugationCard] {
+    private func createMockCards() -> [AnyCard] {
         [
-            ConjugationCard(
+            AnyCard.conjugation(ConjugationCard(
                 id: "test-1",
                 verbId: "falar",
                 infinitive: "falar",
@@ -87,7 +87,7 @@ final class PracticeSessionViewTests: XCTestCase {
                     .nos: "falamos",
                     .voces_eles_elas: "falam"
                 ]
-            )
+            ))
         ]
     }
 }

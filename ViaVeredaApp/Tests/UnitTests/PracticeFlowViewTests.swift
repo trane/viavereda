@@ -59,7 +59,7 @@ final class PracticeFlowViewTests: XCTestCase {
     // MARK: - Progress Bar Tests
 
     func testPracticeSessionViewContainsProgressView() throws {
-        let cards = [createMockCard()]
+        let cards: [AnyCard] = [AnyCard.conjugation(createMockCard())]
         let view = PracticeSessionView(cards: cards)
 
         let vstack = try view.inspect().vStack()
@@ -68,7 +68,7 @@ final class PracticeFlowViewTests: XCTestCase {
     }
 
     func testPracticeSessionViewProgressViewAccessibilityIdentifier() throws {
-        let cards = [createMockCard()]
+        let cards: [AnyCard] = [AnyCard.conjugation(createMockCard())]
         let view = PracticeSessionView(cards: cards)
 
         let progressViews = try view.inspect().findAll(ViewType.ProgressView.self)

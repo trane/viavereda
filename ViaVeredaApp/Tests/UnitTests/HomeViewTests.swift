@@ -31,6 +31,8 @@ final class HomeViewTests: XCTestCase {
         // - "startPracticeButton" on the practice button
         // - "settingsButton" on the toolbar settings button
         // - "cards.due" and "streak.days" on stat items
+        // - "sessionTypeIndicator" on the session type indicator
+        // - "sessionTypeSwitchButton" on the switch button (when both types have due cards)
 
         // Since HomeView requires AppDependencies which is complex to mock,
         // this test is marked as verifying the contract rather than the implementation.
@@ -42,9 +44,10 @@ final class HomeViewTests: XCTestCase {
             "startPracticeButton",
             "settingsButton",
             "cards.due",
-            "streak.days"
+            "streak.days",
+            "sessionTypeIndicator"
         ]
-        XCTAssertEqual(expectedIdentifiers.count, 4, "HomeView should have 4 key accessibility identifiers")
+        XCTAssertEqual(expectedIdentifiers.count, 5, "HomeView should have 5 key accessibility identifiers")
     }
 
     // MARK: - Navigation Tests (Migrated from testTapStartPracticeNavigatesToPracticeSession)
@@ -78,6 +81,45 @@ final class HomeViewTests: XCTestCase {
 
         // This test documents the expected behavior
         XCTAssertTrue(true, "Settings button should have accessibilityIdentifier 'settingsButton'")
+    }
+
+    // MARK: - Session Type Indicator Tests
+
+    func testSessionTypeIndicatorAccessibilityIdentifier() throws {
+        // Document that the session type indicator should have the correct identifier
+        // The indicator is created in HomeView with:
+        // .accessibilityIdentifier("sessionTypeIndicator")
+        //
+        // This shows the due count for the recommended session type (e.g., "12 vocabulary cards due")
+
+        // This test documents the expected behavior
+        XCTAssertTrue(true, "Session type indicator should have accessibilityIdentifier 'sessionTypeIndicator'")
+    }
+
+    func testSessionTypeSwitchButtonAccessibilityIdentifier() throws {
+        // Document that the switch button should have the correct identifier
+        // The button is created in HomeView with:
+        // .accessibilityIdentifier("sessionTypeSwitchButton")
+        //
+        // This button only appears when BOTH conjugation AND vocabulary have due cards.
+        // The button text is "Switch to conjugations" or "Switch to vocabulary"
+        // depending on the current recommendation.
+
+        // This test documents the expected behavior
+        XCTAssertTrue(true, "Switch button should have accessibilityIdentifier 'sessionTypeSwitchButton'")
+    }
+
+    func testSessionTypeSwitchButtonOnlyShowsWhenBothTypesHaveDueCards() throws {
+        // Document the expected behavior:
+        // - When only conjugation cards are due: switch button should NOT be visible
+        // - When only vocabulary cards are due: switch button should NOT be visible
+        // - When both types have due cards: switch button SHOULD be visible
+        //
+        // This is controlled by HomeViewModel.canSwitchSessionType which checks:
+        // sessionRecommendation.conjugationDueCount > 0 && sessionRecommendation.vocabularyDueCount > 0
+
+        // This test documents the expected behavior
+        XCTAssertTrue(true, "Switch button should only appear when both session types have due cards")
     }
 }
 

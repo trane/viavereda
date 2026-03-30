@@ -30,12 +30,12 @@ final class NavigationRouter {
 
     /// Cards for the current practice session (stored separately from path)
     /// This is set before navigating to practice and cleared when popping back
-    var sessionCards: [ConjugationCard] = []
+    var sessionCards: [AnyCard] = []
 
     // MARK: - Navigation Actions
 
     /// Navigate to practice session with the given cards
-    func navigateToPractice(cards: [ConjugationCard]) {
+    func navigateToPractice(cards: [AnyCard]) {
         sessionCards = cards
         path.append(AppDestination.practiceSession)
     }

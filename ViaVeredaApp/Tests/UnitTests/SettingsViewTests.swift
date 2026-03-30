@@ -24,13 +24,17 @@ final class SettingsViewTests: XCTestCase {
         //
         // - "languagePicker" on the language picker
         // - "cardsPerSessionStepper" on the session cards stepper
+        // - "conjugationPracticeToggle" on the conjugation practice toggle
+        // - "vocabularyPracticeToggle" on the vocabulary practice toggle
 
         let expectedIdentifiers = [
             "languagePicker",
-            "cardsPerSessionStepper"
+            "cardsPerSessionStepper",
+            "conjugationPracticeToggle",
+            "vocabularyPracticeToggle"
         ]
 
-        XCTAssertEqual(expectedIdentifiers.count, 2,
+        XCTAssertEqual(expectedIdentifiers.count, 4,
                        "SettingsView should have key accessibility identifiers for testability")
     }
 
@@ -191,6 +195,53 @@ final class SettingsViewTests: XCTestCase {
         // And: It should display examples title
         let examplesTitle = try view.inspect().find(viewWithAccessibilityIdentifier: "examplesTitle")
         XCTAssertNotNil(examplesTitle, "Should display examples section")
+    }
+
+    // MARK: - Practice Type Settings Tests
+
+    func testSettingsViewModelPracticeTypesDefaultValues() throws {
+        // Given: Default UserSettings
+        let settings = UserSettings()
+
+        // Then: Practice types should be enabled by default
+        XCTAssertTrue(settings.conjugationPracticeEnabled,
+                      "Conjugation practice should be enabled by default")
+        XCTAssertTrue(settings.vocabularyPracticeEnabled,
+                      "Vocabulary practice should be enabled by default")
+    }
+
+    func testUserSettingsPracticeTypesCanBeDisabled() throws {
+        // Given: UserSettings with practice types disabled
+        let settings = UserSettings(
+            conjugationPracticeEnabled: false,
+            vocabularyPracticeEnabled: false
+        )
+
+        // Then: Practice types should be disabled
+        XCTAssertFalse(settings.conjugationPracticeEnabled,
+                       "Conjugation practice should be disabled")
+        XCTAssertFalse(settings.vocabularyPracticeEnabled,
+                       "Vocabulary practice should be disabled")
+    }
+
+    func testUserSettingsPracticeTypesPreservedThroughCoding() throws {
+        // Given: UserSettings with specific practice type configuration
+        let original = UserSettings(
+            conjugationPracticeEnabled: false,
+            vocabularyPracticeEnabled: true
+        )
+
+        // When: Encoded and decoded
+        let encoder = JSONEncoder()
+        let decoder = JSONDecoder()
+        let data = try encoder.encode(original)
+        let decoded = try decoder.decode(UserSettings.self, from: data)
+
+        // Then: Values should be preserved
+        XCTAssertEqual(decoded.conjugationPracticeEnabled, original.conjugationPracticeEnabled,
+                       "Conjugation practice setting should be preserved through coding")
+        XCTAssertEqual(decoded.vocabularyPracticeEnabled, original.vocabularyPracticeEnabled,
+                       "Vocabulary practice setting should be preserved through coding")
     }
 }
 

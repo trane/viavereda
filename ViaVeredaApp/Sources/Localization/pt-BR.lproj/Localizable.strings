@@ -19,6 +19,13 @@
 "result.correct.answer" = "Resposta correta";
 "result.continue" = "Continuar";
 "result.report.problem" = "Reportar um problema";
+"result.finish" = "Finalizar";
+
+/* Vocabulary Completion */
+"vocab.completed" = "Concluído";
+"vocab.completion.perfect" = "Perfeito!";
+"vocab.completion.score %lld %lld" = "%lld de %lld corretas";
+"vocab.progress %lld %lld" = "%lld de %lld";
 
 /* Tense Explanation */
 "tense.explanation.title" = "Guia de Tempo Verbal";
@@ -28,6 +35,11 @@
 
 /* Translation Reveal */
 "translation.tap.to.reveal" = "Toque para ver tradução";
+
+/* Vocabulary Practice */
+"vocab.translate.to.english" = "Traduza para inglês";
+"vocab.translate.to.portuguese" = "Traduza para português";
+"vocab.answer.placeholder" = "Digite a tradução em inglês";
 
 /* Session Complete */
 "session.complete" = "Sessão Completa!";
@@ -49,6 +61,11 @@
 "settings.input.mode" = "Modo de Entrada";
 "settings.prefer.typing" = "Preferir digitação";
 "settings.input.mode.description" = "Quando ativado, você digitará as respostas em vez de escolher entre opções.";
+"settings.practice.types" = "Tipos de Prática";
+"settings.practice.conjugations" = "Conjugações";
+"settings.practice.vocabulary" = "Vocabulário";
+"settings.vocab.level" = "Nível de Vocabulário";
+"settings.vocab.level.description" = "Dificuldade máxima para cartões de vocabulário";
 
 /* Tenses */
 "tense.presente" = "Presente";

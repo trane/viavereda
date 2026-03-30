@@ -60,10 +60,10 @@ Session start sequence:
 |-----------------|--------------|
 | `scripts/` (pipeline) | `cd scripts && npm test` |
 | `docs/` only | None (skip baseline) |
-| iOS app (full) | `xcodebuild test -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 \| xcsift -f toon && echo "✅" \|\| echo "❌"` |
-| `Packages/ViaVeredaCore/` | `swift test --package-path Packages/ViaVeredaCore 2>&1 \| xcsift -f toon && echo "✅" \|\| echo "❌"` |
-| `Packages/ViaVeredaUI/` | `swift test --package-path Packages/ViaVeredaUI 2>&1 \| xcsift -f toon && echo "✅" \|\| echo "❌"` |
-| All packages (fast) | `swift test --package-path Packages/ViaVeredaCore && swift test --package-path Packages/ViaVeredaUI` |
+| iOS app (full) | `xcodebuild test -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 \| xcsift -f toon` |
+| `Packages/ViaVeredaCore/` | `swift test --package-path Packages/ViaVeredaCore 2>&1 \| xcsift -f toon` |
+| `Packages/ViaVeredaUI/` | `swift test --package-path Packages/ViaVeredaUI 2>&1 \| xcsift -f toon` |
+| All packages (fast) | `swift test --package-path Packages/ViaVeredaCore 2>&1 \| xcsift -f toon && swift test --package-path Packages/ViaVeredaUI 2>&1 \| xcsift -f toon` |
 
 > **xcsift:** All `xcodebuild` and `swift test` output must be piped through `xcsift -f toon` for token-efficient structured output. Install: `brew install ldomaradzki/tap/xcsift` or see https://github.com/ldomaradzki/xcsift
 

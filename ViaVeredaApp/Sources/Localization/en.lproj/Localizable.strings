@@ -19,6 +19,13 @@
 "result.correct.answer" = "Correct answer";
 "result.continue" = "Continue";
 "result.report.problem" = "Report a problem";
+"result.finish" = "Finish";
+
+/* Vocabulary Completion */
+"vocab.completed" = "Completed";
+"vocab.completion.perfect" = "Perfect!";
+"vocab.completion.score %lld %lld" = "%lld of %lld correct";
+"vocab.progress %lld %lld" = "%lld of %lld";
 
 /* Tense Explanation */
 "tense.explanation.title" = "Tense Guide";
@@ -28,6 +35,11 @@
 
 /* Translation Reveal */
 "translation.tap.to.reveal" = "Tap to see translation";
+
+/* Vocabulary Practice */
+"vocab.translate.to.english" = "Translate to English";
+"vocab.translate.to.portuguese" = "Translate to Portuguese";
+"vocab.answer.placeholder" = "Type the English translation";
 
 /* Session Complete */
 "session.complete" = "Session Complete!";
@@ -49,6 +61,11 @@
 "settings.input.mode" = "Input Mode";
 "settings.prefer.typing" = "Prefer typing";
 "settings.input.mode.description" = "When enabled, you'll type answers instead of choosing from options.";
+"settings.practice.types" = "Practice Types";
+"settings.practice.conjugations" = "Conjugations";
+"settings.practice.vocabulary" = "Vocabulary";
+"settings.vocab.level" = "Vocabulary Level";
+"settings.vocab.level.description" = "Maximum difficulty for vocabulary cards";
 
 /* Tenses */
 "tense.presente" = "Present";

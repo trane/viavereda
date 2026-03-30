@@ -14,6 +14,9 @@ struct StatsView: View {
                     // Streak Section
                     streakCard
 
+                    // Per-Type Mastery Section
+                    masteryBreakdownSection
+
                     // Calendar Heat Map Section
                     calendarHeatMapSection
 
@@ -55,6 +58,26 @@ struct StatsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(theme.accent.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var masteryBreakdownSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Mastery")
+                .font(.headline)
+
+            if let vm = viewModel {
+                MasteryBreakdownView(
+                    conjugationMastery: vm.conjugationMastery,
+                    vocabMastery: vm.vocabMastery
+                )
+            } else {
+                ProgressView()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(theme.success.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -242,6 +265,46 @@ struct TenseMasteryRow: View {
 
     private var tenseName: String {
         tense.displayName
+    }
+}
+
+struct MasteryBreakdownView: View {
+    @Environment(\.theme) var theme
+    let conjugationMastery: Double
+    let vocabMastery: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Conjugations row
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Conjugations")
+                        .font(.subheadline)
+                    Spacer()
+                    Text("\(Int(conjugationMastery))%")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.secondaryText)
+                }
+
+                ProgressView(value: conjugationMastery / 100.0)
+                    .tint(theme.primary)
+            }
+
+            // Vocabulary row
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Vocabulary")
+                        .font(.subheadline)
+                    Spacer()
+                    Text("\(Int(vocabMastery))%")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.secondaryText)
+                }
+
+                ProgressView(value: vocabMastery / 100.0)
+                    .tint(theme.secondary)
+            }
+        }
     }
 }
 

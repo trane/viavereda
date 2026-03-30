@@ -12,6 +12,11 @@ struct SessionCompleteView: View {
         sessionState.cards.count
     }
 
+    /// Total number of first attempts (may differ from card count for vocab sessions)
+    private var totalAttempts: Int {
+        sessionState.firstAttemptResults.count
+    }
+
     private var initialPassCorrect: Int {
         sessionState.firstAttemptResults.filter { $0.isCorrect }.count
     }
@@ -42,7 +47,7 @@ struct SessionCompleteView: View {
 
                 StatRow(
                     label: "session.stats.accuracy",
-                    value: "\(initialPassCorrect)/\(totalCards)",
+                    value: "\(initialPassCorrect)/\(totalAttempts)",
                     icon: "target"
                 )
 

@@ -63,33 +63,16 @@ This project uses [xcsift](https://github.com/ldomaradzki/xcsift) to reduce xcod
 
 **Install:** `brew install ldomaradzki/tap/xcsift`
 
-**⚠️ CRITICAL BUG:** xcsift does NOT reliably detect test failures. It may report `status: success` even when tests fail. **Always verify test results using one of these methods:**
-
-```bash
-# Method 1: Check exit code (most reliable)
-xcodebuild test -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 | xcsift -f toon
-echo "Exit code: $?"  # 0 = success, 65 = test failure
-
-# Method 2: Check raw output for "TEST FAILED" or "TEST SUCCEEDED"
-xcodebuild test ... 2>&1 | tee >(xcsift -f toon) | grep -E "TEST (FAILED|SUCCEEDED)"
-
-# Method 3: Run without xcsift when debugging test failures
-xcodebuild test ... 2>&1 | tail -100
-```
-
-**Usage for builds (safe to use xcsift):**
+**Usage:**
 ```bash
 # Build
 xcodebuild build -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 | xcsift -f toon
-```
 
-**Usage for tests (verify exit code):**
-```bash
-# Test (xcodebuild) - always check exit code
-xcodebuild test -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 | xcsift -f toon && echo "✅ Tests passed" || echo "❌ Tests failed"
+# Test (xcodebuild)
+xcodebuild test -scheme ViaVeredaApp -destination 'platform=iOS Simulator,name=iPhone 14 Pro' 2>&1 | xcsift -f toon
 
 # Test (swift test for packages)
-swift test 2>&1 | xcsift -f toon && echo "✅ Tests passed" || echo "❌ Tests failed"
+swift test 2>&1 | xcsift -f toon
 ```
 
 The `-f toon` flag outputs in Token-Oriented Object Notation, a compressed format optimized for LLM consumption.
@@ -120,7 +103,8 @@ The `-f toon` flag outputs in Token-Oriented Object Notation, a compressed forma
 
 **Run package tests (fast, no Simulator):**
 ```bash
-swift test --package-path Packages/ViaVeredaCore && swift test --package-path Packages/ViaVeredaUI
+swift test --package-path Packages/ViaVeredaCore 2>&1 | xcsift -f toon
+swift test --package-path Packages/ViaVeredaUI 2>&1 | xcsift -f toon
 ```
 
 **Runtime logging in tests:**

@@ -1,1 +1,0 @@
-{"_schema":"xcode-journal","version":"1.0","fields":{"timestamp":"ISO 8601 datetime","command":"xcodebuild command executed","success":"boolean indicating pass/fail","duration_seconds":"execution time in seconds","tests_passed":"number of passing tests (optional)","tests_failed":"number of failing tests (optional)","notes":"additional context (optional)"}}

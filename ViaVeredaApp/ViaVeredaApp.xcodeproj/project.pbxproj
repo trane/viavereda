@@ -8,10 +8,16 @@
 
 /* Begin PBXBuildFile section */
 		21038623A9EA68FB3541A313 /* TenseExplanationModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB47FB877D2EC80F932AD53 /* TenseExplanationModal.swift */; };
+		7E570727CE91588C673C26A0 /* VocabPracticeSessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD61B322C290A4583011098 /* VocabPracticeSessionViewModel.swift */; };
 		998F0D50F0E44D0DB82BE4D3 /* TenseExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B21221BCA2460FBEC5890E /* TenseExplanationView.swift */; };
+		AAE0000112345678DEADBE01 /* EnToPtPromptPillsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE0000212345678DEADBE01 /* EnToPtPromptPillsView.swift */; };
+		AAE0000312345678DEADBE02 /* EnToPtContextBreakdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE0000412345678DEADBE02 /* EnToPtContextBreakdownView.swift */; };
 		AAA0000112345678DEADBEEF /* app-data.json in Resources */ = {isa = PBXBuildFile; fileRef = AAA0000212345678DEADBEEF /* app-data.json */; };
 		AAA0000312345678DEADBEEF /* app-data-sampled.json in Resources */ = {isa = PBXBuildFile; fileRef = AAA0000412345678DEADBEEF /* app-data-sampled.json */; };
+		AAA0000712345678DEADBEEF /* vocab-data.json in Resources */ = {isa = PBXBuildFile; fileRef = AAA0000612345678DEADBEEF /* vocab-data.json */; };
 		AAB0000112345678DEADBEEF /* PracticeHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAB0000212345678DEADBEEF /* PracticeHUDView.swift */; };
+		AAC0000112345678DEADBEEF /* VocabCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC0000212345678DEADBEEF /* VocabCardView.swift */; };
+		AAD0000112345678DEADBEEF /* MultiContextVocabCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAD0000212345678DEADBEEF /* MultiContextVocabCardView.swift */; };
 		DD6F731F2F0DB323009D9CB6 /* ViewInspector in Frameworks */ = {isa = PBXBuildFile; productRef = DD6F731E2F0DB323009D9CB6 /* ViewInspector */; };
 		DDB64D522F085BF5009EB3A4 /* Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB64D512F085BF5009EB3A4 /* Navigation.swift */; };
 		DDB64D562F085BF5009EB3A4 /* BackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB64D532F085BF5009EB3A4 /* BackgroundView.swift */; };
@@ -20,6 +26,7 @@
 		DDD269842EF6018400B00927 /* PracticeSessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269742EF6018400B00927 /* PracticeSessionViewModel.swift */; };
 		DDD269862EF6018400B00927 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2696E2EF6018400B00927 /* HomeView.swift */; };
 		DDD269872EF6018400B00927 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269772EF6018400B00927 /* SettingsViewModel.swift */; };
+		DDD269892EF6018400B00927 /* CEFRLevelPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269782EF60184CEFR0001 /* CEFRLevelPickerView.swift */; };
 		DDD269882EF6018400B00927 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2697F2EF6018400B00927 /* AppDependencies.swift */; };
 		DDD2698A2EF6018400B00927 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2696F2EF6018400B00927 /* HomeViewModel.swift */; };
 		DDD2698B2EF6018400B00928 /* SessionCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269722EF6018400B00928 /* SessionCompleteView.swift */; };
@@ -50,10 +57,14 @@
 /* Begin PBXFileReference section */
 		25B21221BCA2460FBEC5890E /* TenseExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TenseExplanationView.swift; sourceTree = "<group>"; };
 		785F78FF536443D8972F3114 /* TenseBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TenseBrowserView.swift; sourceTree = "<group>"; };
+		7DD61B322C290A4583011098 /* VocabPracticeSessionViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VocabPracticeSessionViewModel.swift; sourceTree = "<group>"; };
 		8DB47FB877D2EC80F932AD53 /* TenseExplanationModal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TenseExplanationModal.swift; sourceTree = "<group>"; };
 		AAA0000212345678DEADBEEF /* app-data.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "app-data.json"; sourceTree = "<group>"; };
 		AAA0000412345678DEADBEEF /* app-data-sampled.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "app-data-sampled.json"; sourceTree = "<group>"; };
+		AAA0000612345678DEADBEEF /* vocab-data.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "vocab-data.json"; sourceTree = "<group>"; };
 		AAB0000212345678DEADBEEF /* PracticeHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeHUDView.swift; sourceTree = "<group>"; };
+		AAC0000212345678DEADBEEF /* VocabCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabCardView.swift; sourceTree = "<group>"; };
+		AAD0000212345678DEADBEEF /* MultiContextVocabCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiContextVocabCardView.swift; sourceTree = "<group>"; };
 		DD6F730C2F0D936D009D9CB6 /* ViaVeredaAppUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ViaVeredaAppUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDB64D512F085BF5009EB3A4 /* Navigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Navigation.swift; sourceTree = "<group>"; };
 		DDB64D532F085BF5009EB3A4 /* BackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundView.swift; sourceTree = "<group>"; };
@@ -67,6 +78,7 @@
 		DDD269752EF6018400B00930 /* TranslationRevealView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationRevealView.swift; sourceTree = "<group>"; };
 		DDD269762EF6018400B00927 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DDD269772EF6018400B00927 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		DDD269782EF60184CEFR0001 /* CEFRLevelPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CEFRLevelPickerView.swift; sourceTree = "<group>"; };
 		DDD2697B2EF6018400B00927 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		DDD2697C2EF6018400B00927 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		DDD2697F2EF6018400B00927 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
@@ -77,11 +89,15 @@
 		DDD269A02EF6019500B00927 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
 		DDD269A32EF6019500B00927 /* AppDataCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDataCache.swift; sourceTree = "<group>"; };
 		DDDD98622F0333B2006C7833 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AAE0000212345678DEADBE01 /* EnToPtPromptPillsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnToPtPromptPillsView.swift; sourceTree = "<group>"; };
+		AAE0000412345678DEADBE02 /* EnToPtContextBreakdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnToPtContextBreakdownView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DD6F730D2F0D936D009D9CB6 /* Tests/UnitTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Tests/UnitTests;
 			sourceTree = "<group>";
 		};
@@ -113,6 +129,7 @@
 			children = (
 				AAA0000212345678DEADBEEF /* app-data.json */,
 				AAA0000412345678DEADBEEF /* app-data-sampled.json */,
+				AAA0000612345678DEADBEEF /* vocab-data.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -148,6 +165,8 @@
 		DDD269752EF6018400B00927 /* Practice */ = {
 			isa = PBXGroup;
 			children = (
+				AAE0000412345678DEADBE02 /* EnToPtContextBreakdownView.swift */,
+				AAE0000212345678DEADBE01 /* EnToPtPromptPillsView.swift */,
 				DDC21C482F10C0F4009517D8 /* ReportIssueSheet.swift */,
 				AAB0000212345678DEADBEEF /* PracticeHUDView.swift */,
 				DDD269732EF6018400B00927 /* PracticeSessionView.swift */,
@@ -155,6 +174,9 @@
 				DDD269722EF6018400B00928 /* SessionCompleteView.swift */,
 				DDD269752EF6018400B00930 /* TranslationRevealView.swift */,
 				8DB47FB877D2EC80F932AD53 /* TenseExplanationModal.swift */,
+				AAC0000212345678DEADBEEF /* VocabCardView.swift */,
+				AAD0000212345678DEADBEEF /* MultiContextVocabCardView.swift */,
+				7DD61B322C290A4583011098 /* VocabPracticeSessionViewModel.swift */,
 			);
 			path = Practice;
 			sourceTree = "<group>";
@@ -164,6 +186,7 @@
 			children = (
 				785F78FF536443D8972F3114 /* TenseBrowserView.swift */,
 				25B21221BCA2460FBEC5890E /* TenseExplanationView.swift */,
+				DDD269782EF60184CEFR0001 /* CEFRLevelPickerView.swift */,
 				DDD269762EF6018400B00927 /* SettingsView.swift */,
 				DDD269772EF6018400B00927 /* SettingsViewModel.swift */,
 			);
@@ -301,8 +324,8 @@
 			mainGroup = DDD269372EF5FFD600B00927;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "../Packages/ViaVeredaCore" */,
-				DDD269922EF6023F00B00928 /* XCLocalSwiftPackageReference "../Packages/ViaVeredaUI" */,
+				DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "ViaVeredaCore" */,
+				DDD269922EF6023F00B00928 /* XCLocalSwiftPackageReference "ViaVeredaUI" */,
 				DD6F731D2F0DB323009D9CB6 /* XCRemoteSwiftPackageReference "ViewInspector" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -330,6 +353,7 @@
 			files = (
 				AAA0000112345678DEADBEEF /* app-data.json in Resources */,
 				AAA0000312345678DEADBEEF /* app-data-sampled.json in Resources */,
+				AAA0000712345678DEADBEEF /* vocab-data.json in Resources */,
 				DDDD98632F0333B2006C7833 /* Assets.xcassets in Resources */,
 				DDD269902EF6018400B00927 /* Localizable.strings in Resources */,
 			);
@@ -353,6 +377,7 @@
 				AAB0000112345678DEADBEEF /* PracticeHUDView.swift in Sources */,
 				DDD269862EF6018400B00927 /* HomeView.swift in Sources */,
 				DDD269872EF6018400B00927 /* SettingsViewModel.swift in Sources */,
+				DDD269892EF6018400B00927 /* CEFRLevelPickerView.swift in Sources */,
 				DDD269882EF6018400B00927 /* AppDependencies.swift in Sources */,
 				DDD269A42EF6019500B00927 /* AppDataCache.swift in Sources */,
 				DDD2698A2EF6018400B00927 /* HomeViewModel.swift in Sources */,
@@ -370,6 +395,11 @@
 				DDD2699D2EF6019500B00927 /* StatsView.swift in Sources */,
 				DDD2699F2EF6019500B00927 /* StatsViewModel.swift in Sources */,
 				21038623A9EA68FB3541A313 /* TenseExplanationModal.swift in Sources */,
+				AAC0000112345678DEADBEEF /* VocabCardView.swift in Sources */,
+				AAD0000112345678DEADBEEF /* MultiContextVocabCardView.swift in Sources */,
+				7E570727CE91588C673C26A0 /* VocabPracticeSessionViewModel.swift in Sources */,
+				AAE0000112345678DEADBE01 /* EnToPtPromptPillsView.swift in Sources */,
+				AAE0000312345678DEADBE02 /* EnToPtContextBreakdownView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -660,11 +690,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "../Packages/ViaVeredaCore" */ = {
+		DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "ViaVeredaCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/ViaVeredaCore;
 		};
-		DDD269922EF6023F00B00928 /* XCLocalSwiftPackageReference "../Packages/ViaVeredaUI" */ = {
+		DDD269922EF6023F00B00928 /* XCLocalSwiftPackageReference "ViaVeredaUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/ViaVeredaUI;
 		};

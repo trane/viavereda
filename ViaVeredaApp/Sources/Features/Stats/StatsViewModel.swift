@@ -8,6 +8,8 @@ public final class StatsViewModel {
     private let reviewHistoryRepository: ReviewHistoryRepository
 
     private(set) var currentStreak: Int = 0
+    private(set) var conjugationMastery: Double = 0.0
+    private(set) var vocabMastery: Double = 0.0
     private(set) var tenseMastery: [Tense: Double] = [:]
     private(set) var weakVerbs: [WeakVerb] = []
     private(set) var calendarData: [CalendarDay] = []
@@ -26,6 +28,8 @@ public final class StatsViewModel {
             }
 
             self.currentStreak = stats.currentStreak
+            self.conjugationMastery = stats.conjugationMastery
+            self.vocabMastery = stats.vocabMastery
             self.weakVerbs = stats.weakVerbs
 
             // Convert string keys back to Tense enum
