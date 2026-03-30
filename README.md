@@ -1,128 +1,119 @@
-# Via Vereda BR - Portuguese Verb Conjugation App
+# Via Vereda
 
-A spaced repetition iOS app for learning Brazilian Portuguese verb conjugations.
+A spaced repetition iOS app for learning Brazilian Portuguese verb conjugation and vocabulary.
 
-## ✅ Implementation Status
+Via Vereda uses the SM-2 algorithm to schedule practice cards across CEFR levels (A1--C2), covering 173 verbs, 30 tenses, and thousands of contextual sentences -- all generated offline through an LLM-powered data pipeline.
 
-**Fully Implemented** - All 11 phases complete with 34 passing tests!
+This is a personal project built to help me learn Brazilian Portuguese while exploring SwiftUI, SwiftData, and LLM-powered content generation. The architecture, design, and product requirements are mine — Claude served as a brainstorming partner for those, and wrote the implementation code.
 
-### What's Built
+## Features
 
-- ✅ **Core Models**: CEFRLevel, Card Protocol, ConjugationCard, PracticeRecord
-- ✅ **SM-2 Algorithm**: Complete spaced repetition with correct/incorrect handling
-- ✅ **Card Selection Engine**: Filter by CEFR level, tense, due/new prioritization
-- ✅ **Data Layer**: JSON loading, SwiftData persistence
-- ✅ **SwiftUI Interface**: Home, Practice Session, Results, Settings views
-- ✅ **Localization**: PT-BR and EN strings
-- ✅ **Sample Data**: 10 A1-level conjugation cards
+**Conjugation Practice** -- Cloze-deletion exercises where you fill in the correct verb form within a full Portuguese sentence. Cards include scene-setting context and English translations.
 
-### Test Coverage
+**Vocabulary Practice** -- EN-to-PT and PT-to-EN flashcards with gender, multiple meanings per word, and example sentences. Answer validation handles accents and common variants.
 
-```bash
-swift test
-# ✔ 34 tests in 8 suites - All passing!
-```
+**Spaced Repetition (SM-2)** -- Cards are scheduled based on your performance. Ease factors adjust per card, and due cards are prioritized over new ones.
+
+**CEFR-Based Progression** -- Content is organized by proficiency level. Set your target level in settings and the app filters cards accordingly.
+
+**Tense Presets** -- Pre-configured tense groupings let you focus practice on specific verb tense combinations (e.g., indicative present + preterite, subjunctive tenses).
+
+**Statistics Dashboard** -- Current streak, mastery breakdown (conjugation vs. vocabulary), per-tense mastery bars, calendar heat map, cards completed, daily averages, and weak verb identification.
+
+**Tense Reference Browser** -- In-app reference for all Portuguese tenses with explanations.
+
+**Localization** -- Full UI support for English and Brazilian Portuguese (PT-BR).
+
+**Offline-First** -- No network connection required for practice. All content is bundled with the app.
 
 ## Architecture
 
 ```
-├── Sources/ViaVeredaCore/          # Core Swift Package
-│   ├── Models/                   # Domain models
-│   ├── CardEngine/               # Card protocol & selector
-│   ├── SpacedRep/                # SM-2 algorithm
-│   └── Data/                     # JSON loading & SwiftData
-├── Tests/ViaVeredaCoreTests/       # Comprehensive test suite
-├── Via Vereda/                      # SwiftUI App
-│   ├── Features/                 # Home, Practice, Settings
-│   ├── Design/                   # Brazilian color palette
-│   └── Localization/             # PT-BR & EN strings
-└── Package.swift                 # Swift Package configuration
+viavereda.xcworkspace/
+├── ViaVeredaApp/                 App target (composes Core + UI)
+│   ├── Sources/App/              Entry point, dependency injection
+│   ├── Sources/Features/         Home, Practice, Settings, Stats screens
+│   └── Tests/UnitTests/          ViewInspector tests
+└── Packages/
+    ├── ViaVeredaCore/            Domain models, SM-2 algorithm, persistence (no UI)
+    └── ViaVeredaUI/              Design system, theme, reusable components (no Core)
 ```
+
+**Core and UI never import each other.** The app target bridges them using adapter protocols -- Core types conform to UI display protocols via extensions in the app layer.
+
+Key components in ViaVeredaCore:
+- **Models** -- `ConjugationCard`, `VocabCard`, `Tense` (30 tenses), `CEFRLevel`, `Preset`, `Person`
+- **CardEngine** -- Generic `Card` protocol, `CardSelector` for due/new prioritization
+- **SpacedRep** -- SM-2 algorithm implementation
+- **Services** -- `SessionCoordinator`, `StatsCalculator`, `SpeechSynthesisService`, `VocabAnswerValidator`
+- **Repositories** -- SwiftData persistence for practice records, settings, and stats
+
+## Getting Started
+
+### Requirements
+
+- Xcode 16+ (Swift 6)
+- iOS 17.0+
+- Node.js v24+ (only for data pipeline scripts)
+
+### Building
+
+```bash
+# Always open the workspace, not the .xcodeproj
+open viavereda.xcworkspace
+```
+
+Select the `ViaVeredaApp` scheme, pick an iOS Simulator, and press Cmd+R.
+
+### Running Tests
+
+```bash
+# Package tests (fast, no Simulator required)
+swift test --package-path Packages/ViaVeredaCore
+swift test --package-path Packages/ViaVeredaUI
+
+# App-level tests (requires Simulator)
+xcodebuild test \
+  -scheme ViaVeredaApp \
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro'
+```
+
+## Data Pipeline
+
+Content is generated by a Node.js pipeline in `scripts/` that produces `data/app-data.json` (~6.5 MB, 173 lemmas, ~12k conjugation forms, ~4.5k sentences).
+
+### Pipeline Steps
+
+1. **Bootstrap** -- Download and cache conjugation data from conjugacao.com.br
+2. **Validate source** -- Check lemma and conjugation source files
+3. **Generate compounds** -- Build compound tense conjugations
+4. **Compute CEFR** -- Assign CEFR levels based on frequency data
+5. **Generate sentences** -- Use Claude to create contextual Portuguese sentences with automatic validation and retry
+6. **Integrate sentences** -- Merge generated sentences into source data
+7. **Validate sentences** -- Final quality checks
+8. **Assemble app data** -- Build the final `app-data.json` and a sampled version for test builds
+
+### Running the Pipeline
+
+```bash
+cd scripts
+export ANTHROPIC_API_KEY="your_key"
+node run-pipeline.ts
+```
+
+The pipeline uses Node.js v24's native TypeScript support -- no transpiler or additional flags needed. All dependencies and scripts live in `scripts/` (there is no root `package.json`).
+
+A sampled dataset (`app-data-sampled.json`, ~1.5 MB, 40 lemmas) is also generated for faster development builds. Enable it with the `-D USE_SAMPLED_DATA` compiler flag.
 
 ## Tech Stack
 
 - **Swift 6** with strict concurrency
-- **SwiftUI** for interface
+- **SwiftUI** for all UI
 - **SwiftData** for persistence
-- **Swift Testing** framework
-- **TDD approach** throughout
+- **Swift Testing** + **ViewInspector** for tests
+- **Node.js v24** with native TypeScript for the data pipeline
+- **Claude API** for sentence generation in the pipeline
 
-## Running the Tests
+## License
 
-```bash
-swift test
-```
-
-All 34 tests pass, covering:
-- CEFR level ordering
-- Card protocol conformance
-- SM-2 algorithm correctness
-- Card selection logic
-- JSON parsing
-- SwiftData entity conversion
-
-## Next Steps to Run in iOS Simulator
-
-To run this as an iOS app, you'll need to:
-
-1. **Create Xcode Project**:
-   ```bash
-   open Package.swift
-   # Xcode will create a workspace
-   ```
-
-2. **Add App Target**:
-   - File → New → Target → iOS App
-   - Link to ViaVeredaCore library
-   - Add SwiftUI files from Via Vereda/ directory
-   - Add Info.plist
-   - Add Data files as bundle resources
-
-3. **Run**:
-   - Select iPhone simulator
-   - Press ⌘R to build and run
-
-## Project Features
-
-### Spaced Repetition
-- SM-2 algorithm with automatic interval calculation
-- Ease factor adjustments (1.3 - 3.0 range)
-- Due date tracking
-- Progress persistence via SwiftData
-
-### Card System
-- Generic Card protocol for extensibility
-- ConjugationCard with sentence context
-- Support for multiple CEFR levels (A1-C2)
-- Tense filtering (10 Portuguese tenses)
-
-### UI Features
-- Brazilian flag-inspired color palette
-- Multiple-choice and typing input modes
-- Progress tracking
-- Stats dashboard
-- Configurable settings
-
-## Sample Data
-
-Includes 10 A1-level cards covering:
-- ser (to be)
-- estar (to be - location/state)
-- ter (to have)
-- falar (to speak)
-- comer (to eat)
-
-## Localization
-
-Full support for:
-- 🇧🇷 Portuguese (PT-BR)
-- 🇺🇸 English (EN)
-
-## Commits
-
-25 commits following TDD:
-- 1 project setup
-- 23 feature implementations
-- 1 fix
-
-Each commit includes passing tests before and after implementation.
+MIT -- see [LICENSE](LICENSE) for details.
