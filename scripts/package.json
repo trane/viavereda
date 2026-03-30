@@ -1,0 +1,29 @@
+{
+  "name": "via-viavereda-pipeline",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/**/*.test.ts",
+    "typecheck": "tsgo --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "lint-staged": {
+    "*": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@typescript/native-preview": "7.0.0-dev.20251217.1",
+    "lint-staged": "^15.2.0",
+    "oxfmt": "^0.18.0",
+    "oxlint": "^1.33.0",
+    "simple-git-hooks": "^2.11.1"
+  }
+}

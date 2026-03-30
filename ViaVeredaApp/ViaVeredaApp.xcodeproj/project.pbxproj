@@ -1,0 +1,792 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CF7A966447E76E3816D4064 /* SettingsViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEC59C81DBB197D768A9E555 /* SettingsViewUITests.swift */; };
+		0E101547D974AA9E3B6DB47E /* PracticeFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12365740D72082F8ED514E89 /* PracticeFlowUITests.swift */; };
+		3CB1788DE96EF0012630589D /* HomeViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A390651C140E240A7DB38207 /* HomeViewUITests.swift */; };
+		4BA50DF9E1AE40A4AE2057C4 /* app-data.json in Resources */ = {isa = PBXBuildFile; fileRef = B7684E508BEB419CAF9E4F7D /* app-data.json */; };
+		A1491F1E36CCC8E2E9021AF6 /* BaseUITest.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE0917D2C1C8F7FB08D32C6 /* BaseUITest.swift */; };
+		D4E46B5FB2A9D9C411245212 /* PageObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C65190C1A1D16BC11ADB0B /* PageObjects.swift */; };
+		DDD269842EF6018400B00927 /* PracticeSessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269742EF6018400B00927 /* PracticeSessionViewModel.swift */; };
+		DDD269852EF6018400B00927 /* PracticeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269712EF6018400B00927 /* PracticeCardView.swift */; };
+		DDD269862EF6018400B00927 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2696E2EF6018400B00927 /* HomeView.swift */; };
+		DDD269872EF6018400B00927 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269772EF6018400B00927 /* SettingsViewModel.swift */; };
+		DDD269882EF6018400B00927 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2697F2EF6018400B00927 /* AppDependencies.swift */; };
+		DDD269892EF6018400B00927 /* BrazilianColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2696C2EF6018400B00927 /* BrazilianColors.swift */; };
+		DDD2698A2EF6018400B00927 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2696F2EF6018400B00927 /* HomeViewModel.swift */; };
+		DDD2698B2EF6018400B00927 /* PracticeResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269722EF6018400B00927 /* PracticeResultView.swift */; };
+		DDD2698B2EF6018400B00928 /* SessionCompleteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269722EF6018400B00928 /* SessionCompleteView.swift */; };
+		DDD2698C2EF6018400B00927 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269762EF6018400B00927 /* SettingsView.swift */; };
+		DDD2698D2EF6018400B00927 /* PracticeSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269732EF6018400B00927 /* PracticeSessionView.swift */; };
+		DDD2698E2EF6018400B00927 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269802EF6018400B00927 /* ContentView.swift */; };
+		DDD2698F2EF6018400B00927 /* ViaVeredaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269822EF6018400B00927 /* ViaVeredaApp.swift */; };
+		DDD269902EF6018400B00927 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = DDD2697D2EF6018400B00927 /* Localizable.strings */; };
+		DDD269942EF6023F00B00927 /* ViaVeredaCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDD269932EF6023F00B00927 /* ViaVeredaCore */; };
+		DDD2699D2EF6019500B00927 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2699E2EF6019500B00927 /* StatsView.swift */; };
+		DDD2699F2EF6019500B00927 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269A02EF6019500B00927 /* StatsViewModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DDD269502EF5FFD600B00927 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DDD269382EF5FFD600B00927 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DDD2693F2EF5FFD600B00927;
+			remoteInfo = ViaVeredaApp;
+		};
+		DDD2695A2EF5FFD600B00927 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DDD269382EF5FFD600B00927 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DDD2693F2EF5FFD600B00927;
+			remoteInfo = ViaVeredaApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		12365740D72082F8ED514E89 /* PracticeFlowUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeFlowUITests.swift; sourceTree = "<group>"; };
+		A390651C140E240A7DB38207 /* HomeViewUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeViewUITests.swift; sourceTree = "<group>"; };
+		B2C65190C1A1D16BC11ADB0B /* PageObjects.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PageObjects.swift; sourceTree = "<group>"; };
+		B7684E508BEB419CAF9E4F7D /* app-data.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "app-data.json"; sourceTree = "<group>"; };
+		DDD269402EF5FFD600B00927 /* ViaVeredaApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ViaVeredaApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDD2694F2EF5FFD600B00927 /* ViaVeredaAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ViaVeredaAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDD269592EF5FFD600B00927 /* ViaVeredaAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ViaVeredaAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDD2696C2EF6018400B00927 /* BrazilianColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrazilianColors.swift; sourceTree = "<group>"; };
+		DDD2696E2EF6018400B00927 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		DDD2696F2EF6018400B00927 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		DDD269712EF6018400B00927 /* PracticeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeCardView.swift; sourceTree = "<group>"; };
+		DDD269722EF6018400B00927 /* PracticeResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeResultView.swift; sourceTree = "<group>"; };
+		DDD269722EF6018400B00928 /* SessionCompleteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCompleteView.swift; sourceTree = "<group>"; };
+		DDD269732EF6018400B00927 /* PracticeSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSessionView.swift; sourceTree = "<group>"; };
+		DDD269742EF6018400B00927 /* PracticeSessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSessionViewModel.swift; sourceTree = "<group>"; };
+		DDD269762EF6018400B00927 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		DDD269772EF6018400B00927 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		DDD2697B2EF6018400B00927 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DDD2697C2EF6018400B00927 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		DDD2697F2EF6018400B00927 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		DDD269802EF6018400B00927 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		DDD269812EF6018400B00927 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DDD269822EF6018400B00927 /* ViaVeredaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViaVeredaApp.swift; sourceTree = "<group>"; };
+		DDD2699E2EF6019500B00927 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		DDD269A02EF6019500B00927 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
+		DDE0917D2C1C8F7FB08D32C6 /* BaseUITest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BaseUITest.swift; sourceTree = "<group>"; };
+		FEC59C81DBB197D768A9E555 /* SettingsViewUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsViewUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DDD2693D2EF5FFD600B00927 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDD269942EF6023F00B00927 /* ViaVeredaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD2694C2EF5FFD600B00927 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD269562EF5FFD600B00927 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1BF86D6979500D86C2B68B09 /* ViaVeredaAppUITests */ = {
+			isa = PBXGroup;
+			children = (
+				DDE0917D2C1C8F7FB08D32C6 /* BaseUITest.swift */,
+				B2C65190C1A1D16BC11ADB0B /* PageObjects.swift */,
+				A390651C140E240A7DB38207 /* HomeViewUITests.swift */,
+				FEC59C81DBB197D768A9E555 /* SettingsViewUITests.swift */,
+				12365740D72082F8ED514E89 /* PracticeFlowUITests.swift */,
+			);
+			path = ViaVeredaAppUITests;
+			sourceTree = "<group>";
+		};
+		DDD269372EF5FFD600B00927 = {
+			isa = PBXGroup;
+			children = (
+				DDD269832EF6018400B00927 /* ViaVereda */,
+				DDD269412EF5FFD600B00927 /* Products */,
+				1BF86D6979500D86C2B68B09 /* ViaVeredaAppUITests */,
+				DDE465812F030A9C000C07A5 /* Recovered References */,
+			);
+			sourceTree = "<group>";
+		};
+		DDD269412EF5FFD600B00927 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269402EF5FFD600B00927 /* ViaVeredaApp.app */,
+				DDD2694F2EF5FFD600B00927 /* ViaVeredaAppTests.xctest */,
+				DDD269592EF5FFD600B00927 /* ViaVeredaAppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DDD2696D2EF6018400B00927 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				DDD2696C2EF6018400B00927 /* BrazilianColors.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		DDD269702EF6018400B00927 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				DDD2696E2EF6018400B00927 /* HomeView.swift */,
+				DDD2696F2EF6018400B00927 /* HomeViewModel.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		DDD269752EF6018400B00927 /* Practice */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269712EF6018400B00927 /* PracticeCardView.swift */,
+				DDD269722EF6018400B00927 /* PracticeResultView.swift */,
+				DDD269732EF6018400B00927 /* PracticeSessionView.swift */,
+				DDD269742EF6018400B00927 /* PracticeSessionViewModel.swift */,
+				DDD269722EF6018400B00928 /* SessionCompleteView.swift */,
+			);
+			path = Practice;
+			sourceTree = "<group>";
+		};
+		DDD269782EF6018400B00927 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269762EF6018400B00927 /* SettingsView.swift */,
+				DDD269772EF6018400B00927 /* SettingsViewModel.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		DDD269792EF6018400B00927 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269702EF6018400B00927 /* Home */,
+				DDD269752EF6018400B00927 /* Practice */,
+				DDD269782EF6018400B00927 /* Settings */,
+				DDD269A12EF6019500B00927 /* Stats */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		DDD2697A2EF6018400B00927 /* ViaVereda */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = ViaVereda;
+			sourceTree = "<group>";
+		};
+		DDD2697E2EF6018400B00927 /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				DDD2697D2EF6018400B00927 /* Localizable.strings */,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
+		DDD269832EF6018400B00927 /* ViaVereda */ = {
+			isa = PBXGroup;
+			children = (
+				DDD2699A2EF6026F00B00927 /* Data */,
+				DDD2696D2EF6018400B00927 /* Design */,
+				DDD269792EF6018400B00927 /* Features */,
+				DDD2697A2EF6018400B00927 /* ViaVereda */,
+				DDD2697E2EF6018400B00927 /* Localization */,
+				DDD2697F2EF6018400B00927 /* AppDependencies.swift */,
+				DDD269802EF6018400B00927 /* ContentView.swift */,
+				DDD269812EF6018400B00927 /* Info.plist */,
+				DDD269822EF6018400B00927 /* ViaVeredaApp.swift */,
+			);
+			name = ViaVereda;
+			path = ../ViaVereda;
+			sourceTree = SOURCE_ROOT;
+		};
+		DDD269972EF6026F00B00927 /* conjugations */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = conjugations;
+			sourceTree = "<group>";
+		};
+		DDD269982EF6026F00B00927 /* cards */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269972EF6026F00B00927 /* conjugations */,
+			);
+			path = cards;
+			sourceTree = "<group>";
+		};
+		DDD2699A2EF6026F00B00927 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				DDD269982EF6026F00B00927 /* cards */,
+			);
+			name = Data;
+			path = ../Data;
+			sourceTree = SOURCE_ROOT;
+		};
+		DDD269A12EF6019500B00927 /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				DDD2699E2EF6019500B00927 /* StatsView.swift */,
+				DDD269A02EF6019500B00927 /* StatsViewModel.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		DDE465812F030A9C000C07A5 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				B7684E508BEB419CAF9E4F7D /* app-data.json */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DDD2693F2EF5FFD600B00927 /* ViaVeredaApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDD269632EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaApp" */;
+			buildPhases = (
+				DDD2693C2EF5FFD600B00927 /* Sources */,
+				DDD2693D2EF5FFD600B00927 /* Frameworks */,
+				DDD2693E2EF5FFD600B00927 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ViaVeredaApp;
+			packageProductDependencies = (
+				DDD269932EF6023F00B00927 /* ViaVeredaCore */,
+			);
+			productName = ViaVeredaApp;
+			productReference = DDD269402EF5FFD600B00927 /* ViaVeredaApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DDD2694E2EF5FFD600B00927 /* ViaVeredaAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDD269662EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaAppTests" */;
+			buildPhases = (
+				DDD2694B2EF5FFD600B00927 /* Sources */,
+				DDD2694C2EF5FFD600B00927 /* Frameworks */,
+				DDD2694D2EF5FFD600B00927 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DDD269512EF5FFD600B00927 /* PBXTargetDependency */,
+			);
+			name = ViaVeredaAppTests;
+			productName = ViaVeredaAppTests;
+			productReference = DDD2694F2EF5FFD600B00927 /* ViaVeredaAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DDD269582EF5FFD600B00927 /* ViaVeredaAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDD269692EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaAppUITests" */;
+			buildPhases = (
+				DDD269552EF5FFD600B00927 /* Sources */,
+				DDD269562EF5FFD600B00927 /* Frameworks */,
+				DDD269572EF5FFD600B00927 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DDD2695B2EF5FFD600B00927 /* PBXTargetDependency */,
+			);
+			name = ViaVeredaAppUITests;
+			productName = ViaVeredaAppUITests;
+			productReference = DDD269592EF5FFD600B00927 /* ViaVeredaAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DDD269382EF5FFD600B00927 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					DDD2693F2EF5FFD600B00927 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					DDD2694E2EF5FFD600B00927 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = DDD2693F2EF5FFD600B00927;
+					};
+					DDD269582EF5FFD600B00927 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = DDD2693F2EF5FFD600B00927;
+					};
+				};
+			};
+			buildConfigurationList = DDD2693B2EF5FFD600B00927 /* Build configuration list for PBXProject "ViaVeredaApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"pt-BR",
+			);
+			mainGroup = DDD269372EF5FFD600B00927;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "../../viavereda" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DDD269412EF5FFD600B00927 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DDD2693F2EF5FFD600B00927 /* ViaVeredaApp */,
+				DDD2694E2EF5FFD600B00927 /* ViaVeredaAppTests */,
+				DDD269582EF5FFD600B00927 /* ViaVeredaAppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DDD2693E2EF5FFD600B00927 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4BA50DF9E1AE40A4AE2057C4 /* app-data.json in Resources */,
+				DDD269902EF6018400B00927 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD2694D2EF5FFD600B00927 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD269572EF5FFD600B00927 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DDD2693C2EF5FFD600B00927 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDD269842EF6018400B00927 /* PracticeSessionViewModel.swift in Sources */,
+				DDD269852EF6018400B00927 /* PracticeCardView.swift in Sources */,
+				DDD269862EF6018400B00927 /* HomeView.swift in Sources */,
+				DDD269872EF6018400B00927 /* SettingsViewModel.swift in Sources */,
+				DDD269882EF6018400B00927 /* AppDependencies.swift in Sources */,
+				DDD269892EF6018400B00927 /* BrazilianColors.swift in Sources */,
+				DDD2698A2EF6018400B00927 /* HomeViewModel.swift in Sources */,
+				DDD2698B2EF6018400B00927 /* PracticeResultView.swift in Sources */,
+				DDD2698B2EF6018400B00928 /* SessionCompleteView.swift in Sources */,
+				DDD2698C2EF6018400B00927 /* SettingsView.swift in Sources */,
+				DDD2698D2EF6018400B00927 /* PracticeSessionView.swift in Sources */,
+				DDD2698E2EF6018400B00927 /* ContentView.swift in Sources */,
+				DDD2698F2EF6018400B00927 /* ViaVeredaApp.swift in Sources */,
+				DDD2699D2EF6019500B00927 /* StatsView.swift in Sources */,
+				DDD2699F2EF6019500B00927 /* StatsViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD2694B2EF5FFD600B00927 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDD269552EF5FFD600B00927 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1491F1E36CCC8E2E9021AF6 /* BaseUITest.swift in Sources */,
+				D4E46B5FB2A9D9C411245212 /* PageObjects.swift in Sources */,
+				3CB1788DE96EF0012630589D /* HomeViewUITests.swift in Sources */,
+				0CF7A966447E76E3816D4064 /* SettingsViewUITests.swift in Sources */,
+				0E101547D974AA9E3B6DB47E /* PracticeFlowUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DDD269512EF5FFD600B00927 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DDD2693F2EF5FFD600B00927 /* ViaVeredaApp */;
+			targetProxy = DDD269502EF5FFD600B00927 /* PBXContainerItemProxy */;
+		};
+		DDD2695B2EF5FFD600B00927 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DDD2693F2EF5FFD600B00927 /* ViaVeredaApp */;
+			targetProxy = DDD2695A2EF5FFD600B00927 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		DDD2697D2EF6018400B00927 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				DDD2697B2EF6018400B00927 /* en */,
+				DDD2697C2EF6018400B00927 /* pt-BR */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		DDD269612EF5FFD600B00927 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		DDD269622EF5FFD600B00927 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		DDD269642EF5FFD600B00927 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 53928YGAPT;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../ViaVereda/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DDD269652EF5FFD600B00927 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 53928YGAPT;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../ViaVereda/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DDD269672EF5FFD600B00927 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ViaVeredaApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ViaVeredaApp";
+			};
+			name = Debug;
+		};
+		DDD269682EF5FFD600B00927 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ViaVeredaApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ViaVeredaApp";
+			};
+			name = Release;
+		};
+		DDD2696A2EF5FFD600B00927 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaAppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ViaVeredaApp;
+			};
+			name = Debug;
+		};
+		DDD2696B2EF5FFD600B00927 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBZ24SYHD6;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.casadosku.ViaVeredaAppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ViaVeredaApp;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DDD2693B2EF5FFD600B00927 /* Build configuration list for PBXProject "ViaVeredaApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDD269612EF5FFD600B00927 /* Debug */,
+				DDD269622EF5FFD600B00927 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DDD269632EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDD269642EF5FFD600B00927 /* Debug */,
+				DDD269652EF5FFD600B00927 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DDD269662EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDD269672EF5FFD600B00927 /* Debug */,
+				DDD269682EF5FFD600B00927 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DDD269692EF5FFD600B00927 /* Build configuration list for PBXNativeTarget "ViaVeredaAppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDD2696A2EF5FFD600B00927 /* Debug */,
+				DDD2696B2EF5FFD600B00927 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DDD269932EF6023F00B00927 /* ViaVeredaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ViaVeredaCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DDD269382EF5FFD600B00927 /* Project object */;
+}

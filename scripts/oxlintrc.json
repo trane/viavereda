@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "typescript": "error",
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "typescript": {
+    "tsconfigPath": "./tsconfig.json"
+  }
+}

@@ -1,0 +1,30 @@
+# Worktrees
+.worktrees/
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Data pipeline outputs (regenerated locally)
+Data/
+
+# Generated at build time
+Packages/ViaVeredaCore/Sources/app-data.json
+
+# IDE
+*.xcworkspace
+!*.xcworkspace/contents.xcworkspacedata

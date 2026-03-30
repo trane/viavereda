@@ -1,0 +1,26 @@
+/* Home */
+"cards.due" = "cards due";
+"streak.days" = "day streak";
+"practice.button.start" = "Practice";
+
+/* Practice */
+"answer.placeholder" = "Type your answer";
+"answer.submit" = "Check";
+
+/* Result */
+"result.your.answer" = "Your answer:";
+"result.correct.answer" = "Correct answer:";
+"result.continue" = "Continue";
+
+/* Session Complete */
+"session.complete" = "Session complete!";
+"session.score %lld %lld" = "%lld of %lld correct";
+"session.finish" = "Finish";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.levels" = "CEFR Levels";
+"settings.tenses" = "Verb Tenses";
+"settings.input.mode" = "Input Mode";
+"settings.prefer.typing" = "Prefer typing";
+"settings.input.mode.description" = "When enabled, you'll type answers instead of choosing from options.";

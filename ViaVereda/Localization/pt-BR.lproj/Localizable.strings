@@ -1,0 +1,26 @@
+/* Home */
+"cards.due" = "cartões pendentes";
+"streak.days" = "dias seguidos";
+"practice.button.start" = "Praticar";
+
+/* Practice */
+"answer.placeholder" = "Digite sua resposta";
+"answer.submit" = "Verificar";
+
+/* Result */
+"result.your.answer" = "Sua resposta:";
+"result.correct.answer" = "Resposta correta:";
+"result.continue" = "Continuar";
+
+/* Session Complete */
+"session.complete" = "Sessão completa!";
+"session.score %lld %lld" = "%lld de %lld corretas";
+"session.finish" = "Finalizar";
+
+/* Settings */
+"settings.title" = "Configurações";
+"settings.levels" = "Níveis CEFR";
+"settings.tenses" = "Tempos Verbais";
+"settings.input.mode" = "Modo de Entrada";
+"settings.prefer.typing" = "Preferir digitação";
+"settings.input.mode.description" = "Quando ativado, você digitará as respostas em vez de escolher entre opções.";

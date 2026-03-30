@@ -1,0 +1,15 @@
+public enum Tense: String, Codable, CaseIterable, Sendable {
+    case presente = "presente"
+    case preteritoPerfeito = "preterito-perfeito"
+    case preteritoImperfeito = "preterito-imperfeito"
+    case futuroDoPresente = "futuro-do-presente"
+    case futuroDoPreterito = "futuro-do-preterito"
+    case presenteDoSubjuntivo = "presente-do-subjuntivo"
+    case preteritoImperfeitoDoSubjuntivo = "preterito-imperfeito-do-subjuntivo"
+    case futuroDoSubjuntivo = "futuro-do-subjuntivo"
+    case imperativo = "imperativo"
+    case gerundioParticipio = "gerundio-participio"
+    case futuroComposto = "futuro-composto"
+    case preteritoPerfeitoComposto = "preterito-perfeito-composto"
+    case maisQuePerfeitoComposto = "mais-que-perfeito-composto"
+}

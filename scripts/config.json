@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "ptConjugationTrainer": "https://raw.githubusercontent.com/Troyciv/PT_ConjugationTrainer_Anki/master/pt_1000verbs.csv",
+    "existingVerbs": "../Data/verbs.json"
+  },
+  "targetVerbCount": 150,
+  "cefrDistribution": {
+    "a1": 25,
+    "a2": 25,
+    "b1": 30,
+    "b2": 35,
+    "c1": 25,
+    "c2": 10
+  },
+  "reflexiveVerbs": [
+    "chamar-se",
+    "vestir-se",
+    "sentir-se",
+    "lembrar-se",
+    "esquecer-se"
+  ]
+}

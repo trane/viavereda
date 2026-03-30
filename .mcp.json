@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "xc-ai-assist": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp-servers/xc-ai-assist/dist/index.js"
+      ],
+      "env": {
+        "XC_LOG_LEVEL": "info"
+      }
+    }
+  }
+}
+
+// Available MCP servers (enable ONE at a time for optimal token efficiency):
+//
+// "xc-setup"      (~500 tokens)  - Project initialization, simulator management, environment validation
+// "xc-build"      (~600 tokens)  - Build automation, scheme listing, clean operations
+// "xc-launch"     (~400 tokens)  - App installation, launching, termination, deep links
+// "xc-testing"    (~800 tokens)  - Test execution, UI interaction, screenshot capture
+// "xc-interact"   (~700 tokens)  - UI automation, accessibility tree, gestures, element search
+// "xc-ai-assist"  (~1200 tokens) - AI-powered development (build, UI interaction, screenshots)
+// "xc-meta"       (~600 tokens)  - Metadata, version info, cleanup, health checks
+// "xc-all"        (~3500 tokens) - Comprehensive unified server (all features)
+//
+// Recommended starting point: xc-ai-assist (balanced features for development)
+// For specific workflows, enable only what you need to minimize token usage
