@@ -173,4 +173,92 @@ struct CardLoaderTests {
         #expect(cards.count == 1)
         #expect(cards[0].tense == Tense.preteritoPerfeito)
     }
+
+    @Test("loadPresetsFromAppData parses presets correctly")
+    func loadsPresets() throws {
+        let json = """
+        {
+            "version": "2.0",
+            "metadata": {"generated": "2024-01-01", "verbCount": 1, "formCount": 1, "sentenceCount": 1, "presetCount": 1},
+            "presets": [
+                {"id": "a1-level-1", "name": "A1 - level 1", "tenses": ["presente"], "verbs": ["ser"], "persons": null}
+            ],
+            "lemmas": [],
+            "forms": [],
+            "sentences": []
+        }
+        """.data(using: .utf8)!
+
+        let presets = try CardLoader.loadPresetsFromAppData(from: json)
+
+        #expect(presets.count == 1)
+        #expect(presets[0].id == "a1-level-1")
+        #expect(presets[0].name == "A1 - level 1")
+        #expect(presets[0].tenses == [.presente])
+        #expect(presets[0].verbs == ["ser"])
+        #expect(presets[0].persons == nil)
+    }
+
+    @Test("loadPresetsFromAppData parses presets with persons")
+    func loadsPresetsWithPersons() throws {
+        let json = """
+        {
+            "version": "2.0",
+            "metadata": {"generated": "2024-01-01", "verbCount": 0, "formCount": 0, "sentenceCount": 0, "presetCount": 1},
+            "presets": [
+                {"id": "focused-practice", "name": "Focused Practice", "tenses": ["presente", "preterito-perfeito"], "verbs": null, "persons": ["1s", "3s"]}
+            ],
+            "lemmas": [],
+            "forms": [],
+            "sentences": []
+        }
+        """.data(using: .utf8)!
+
+        let presets = try CardLoader.loadPresetsFromAppData(from: json)
+
+        #expect(presets.count == 1)
+        #expect(presets[0].id == "focused-practice")
+        #expect(presets[0].tenses == [.presente, .preteritoPerfeito])
+        #expect(presets[0].verbs == nil)
+        #expect(presets[0].persons == [.eu, .voce_ele_ela])
+    }
+
+    @Test("loadPresetsFromAppData returns empty array when no presets field")
+    func loadsPresetsEmptyWhenMissing() throws {
+        let json = """
+        {
+            "version": "2.0",
+            "metadata": {"generated": "2024-01-01", "verbCount": 0, "formCount": 0, "sentenceCount": 0},
+            "lemmas": [],
+            "forms": [],
+            "sentences": []
+        }
+        """.data(using: .utf8)!
+
+        let presets = try CardLoader.loadPresetsFromAppData(from: json)
+
+        #expect(presets.isEmpty)
+    }
+
+    @Test("loadPresetsFromAppData filters out presets with invalid tenses")
+    func filtersInvalidTenses() throws {
+        let json = """
+        {
+            "version": "2.0",
+            "metadata": {"generated": "2024-01-01", "verbCount": 0, "formCount": 0, "sentenceCount": 0, "presetCount": 2},
+            "presets": [
+                {"id": "valid", "name": "Valid", "tenses": ["presente"], "verbs": null, "persons": null},
+                {"id": "invalid", "name": "Invalid", "tenses": ["unknown-tense"], "verbs": null, "persons": null}
+            ],
+            "lemmas": [],
+            "forms": [],
+            "sentences": []
+        }
+        """.data(using: .utf8)!
+
+        let presets = try CardLoader.loadPresetsFromAppData(from: json)
+
+        #expect(presets.count == 1)
+        #expect(presets[0].id == "valid")
+    }
 }

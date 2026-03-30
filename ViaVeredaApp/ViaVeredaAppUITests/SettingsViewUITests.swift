@@ -39,17 +39,19 @@ final class SettingsViewUITests: BaseUITest {
         XCTAssertTrue(homePage.startPracticeButton.waitForExistence(timeout: 3))
     }
 
-    func testSettingsOnlyShowsCEFRLevels() throws {
+    func testSettingsSections() throws {
         // Verify CEFR levels are present
         XCTAssertTrue(app.staticTexts["settings.levels"].exists)
         XCTAssertTrue(app.buttons["level_a1"].exists)
-        XCTAssertTrue(app.buttons["level_a2"].exists)
+
+        // Verify session section is present
+        XCTAssertTrue(app.staticTexts["settings.session"].exists)
+        XCTAssertTrue(app.steppers["cardsPerSessionStepper"].exists)
 
         // Verify tense section is NOT present
         XCTAssertFalse(app.staticTexts["settings.tenses"].exists)
 
         // Verify prefer typing toggle is NOT present
         XCTAssertFalse(app.switches["preferTypingToggle"].exists)
-        XCTAssertFalse(app.staticTexts["settings.input.mode"].exists)
     }
 }

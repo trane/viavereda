@@ -30,13 +30,16 @@
  *   cd scripts && node run-pipeline.ts                     # Fast mode (Sonnet only)
  *   cd scripts && node run-pipeline.ts --opus-validation   # High quality (+ Opus)
  *   cd scripts && node run-pipeline.ts --force-refresh     # Re-fetch all cached data
+ *   cd scripts && node run-pipeline.ts --local             # Use local LLM (LM Studio)
  *
  * Flags:
  *   --opus-validation  Enable expensive but thorough Opus validation
  *   --force-refresh    Re-download CSV and HTML cache (bootstrap only)
+ *   --local            Use local LLM instead of Anthropic Claude
  *
  * Requirements:
- *   ANTHROPIC_API_KEY environment variable (for sentence generation & Opus)
+ *   ANTHROPIC_API_KEY environment variable (for Anthropic mode & Opus)
+ *   LM Studio running on localhost:1234 (for --local mode)
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -45,7 +48,7 @@ import { validateSource } from './validate-source.ts';
 import { generateCompounds } from './generate-compounds.ts';
 import { computeCefr } from './compute-cefr.ts';
 import { integrateSentences } from './integrate-sentences.ts';
-import { opusValidateAndFix } from './opus-validate-and-fix.ts';
+import { opusValidateAndFix } from './validate-and-fix.ts';
 import { assembleAppData } from './assemble-app-data.ts';
 import { downloadFile } from './lib/file-utils.ts';
 import { getCachedHTML, fetchRegenciaPages } from './lib/html-cache.ts';
@@ -55,11 +58,10 @@ const CSV_PATH = '../data/sources/pt_1000verbs.csv';
 
 /**
  * Run a script as a subprocess
- * Returns true if successful, false otherwise
  */
-async function runScript(scriptPath: string, scriptName: string): Promise<boolean> {
+async function runScript(scriptPath: string, scriptName: string, extraArgs: string[] = []): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn('node', [scriptPath], {
+    const child = spawn('node', [scriptPath, ...extraArgs], {
       cwd: process.cwd(),
       stdio: 'inherit',
       env: process.env
@@ -113,6 +115,7 @@ async function runPipeline() {
   // Parse flags
   const useOpusValidation = process.argv.includes('--opus-validation');
   const forceRefresh = process.argv.includes('--force-refresh');
+  const useLocalLLM = process.argv.includes('--local');
 
   console.log('╔════════════════════════════════════════════════════╗');
   console.log('║   Via Vereda Verb Dataset Pipeline                   ║');
@@ -125,6 +128,11 @@ async function runPipeline() {
   }
   if (forceRefresh) {
     console.log('🔄 Force refresh enabled (re-downloading cached data)');
+  }
+  if (useLocalLLM) {
+    console.log('🏠 Using LOCAL LLM (LM Studio)');
+  } else {
+    console.log('☁️  Using Anthropic Claude API');
   }
   console.log();
 
@@ -163,7 +171,8 @@ async function runPipeline() {
 
   // Step 4: Generate sentences
   console.log('Step 4: Generating sentences...');
-  const sentenceGenSuccess = await runScript('./generate-sentences.ts', 'generate-sentences');
+  const sentenceGenArgs = useLocalLLM ? ['--local'] : [];
+  const sentenceGenSuccess = await runScript('./generate-sentences.ts', 'generate-sentences', sentenceGenArgs);
 
   if (!sentenceGenSuccess) {
     console.error('\n❌ Sentence generation failed!');
@@ -193,12 +202,13 @@ async function runPipeline() {
 
   // OPTIONAL QUALITY PASS
   if (useOpusValidation && !sentenceValidSuccess) {
-    console.log('\n=== Opus Quality Pass ===\n');
+    const providerName = useLocalLLM ? 'Local LLM' : 'Cloud';
+    console.log(`\n=== ${providerName} Quality Pass ===\n`);
 
-    // Step 7: Opus validates and fixes errors
-    console.log('Step 7: Opus validation and fixes...');
-    const opusResult = await opusValidateAndFix();
-    console.log(`✓ Opus processed ${opusResult.stats.validated} verbs\n`);
+    // Step 7: Validates and fixes errors
+    console.log('Step 7: Validation and fixes...');
+    const opusResult = await opusValidateAndFix({ useLocal: useLocalLLM });
+    console.log(`✓ Processed ${opusResult.stats.validated} verbs\n`);
 
     if (opusResult.stats.fixed > 0) {
       // Step 8: Re-integrate updated source files

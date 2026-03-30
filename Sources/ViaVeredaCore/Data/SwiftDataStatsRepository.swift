@@ -1,13 +1,8 @@
 import Foundation
 import SwiftData
 
+@ModelActor
 public actor SwiftDataStatsRepository: StatsRepository {
-    private let modelContext: ModelContext
-
-    public init(modelContainer: ModelContainer) {
-        self.modelContext = ModelContext(modelContainer)
-    }
-
     public func getStats() async throws -> CachedStats? {
         let descriptor = FetchDescriptor<CachedStatsEntity>(
             predicate: #Predicate { $0.id == "singleton" }

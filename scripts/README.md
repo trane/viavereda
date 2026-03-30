@@ -144,9 +144,111 @@ export ANTHROPIC_API_KEY="your_key_here"
 
 # Optional: For legacy scripts that use Gemini
 export GEMINI_API_KEY="your_key_here"
+
+# Optional: Configure LLM provider (default: anthropic)
+export LLM_PROVIDER="anthropic"  # or "local"
+export LOCAL_LLM_URL="http://localhost:1234"  # for local provider
+export LOCAL_LLM_MODEL="Qwen3-32B"  # model name for logging
 ```
 
 Set in `.env` file or export directly in your shell.
+
+## LLM Provider Options
+
+The sentence generation script supports multiple LLM providers:
+
+### Using Claude (default)
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+node generate-sentences.ts
+```
+
+### Using Local LLM (LM Studio)
+
+```bash
+# Start LM Studio with Qwen3-32B-Instruct-4bit on localhost:1234
+node generate-sentences.ts --local
+
+# Or specify custom URL
+node generate-sentences.ts --local --local-url http://localhost:8080
+```
+
+### Provider Selection Priority
+
+1. CLI flags (`--local`, `--provider`)
+2. Environment variable (`LLM_PROVIDER`)
+3. Default (`anthropic`)
+
+### Benefits of Local LLM
+
+- **No API costs**: Free generation with local models
+- **No rate limits**: Generate sentences as fast as your hardware allows
+- **Privacy**: All data stays on your machine
+- **Offline**: Works without internet connection
+
+**Recommended model**: Qwen3-32B-Instruct-4bit (MLX format for Mac, GGUF for other platforms)
+
+## Sentence Validation & Fixing
+
+The validation step can use either cloud or local LLM:
+
+### Validate and Fix with Cloud Provider (default)
+
+```bash
+# Fix verbs with structural errors (uses Claude Opus)
+node validate-and-fix.ts
+
+# Validate ALL verbs (expensive)
+node validate-and-fix.ts --all
+```
+
+### Validate and Fix with Local LLM
+
+```bash
+# Start LM Studio with model loaded on localhost:1234
+node validate-and-fix.ts --local
+
+# Validate all verbs with local LLM
+node validate-and-fix.ts --local --all
+```
+
+### Provider Configuration
+
+**Cloud (default):**
+- Requires `ANTHROPIC_API_KEY`
+- Uses Claude Opus internally (highest quality)
+- Best for production/final quality validation
+- Maximum accuracy on difficult edge cases
+
+**Local:**
+- Requires LM Studio running on `localhost:1234`
+- Set `LOCAL_LLM_URL` to override endpoint
+- Set `LOCAL_LLM_MODEL` to customize model name in logs
+- Free, cost-free validation for large batches
+- Good for development iteration and testing
+
+### Running the Full Pipeline
+
+```bash
+# Full pipeline with cloud providers (default)
+node run-pipeline.ts
+
+# Full pipeline with local LLM for generation and validation
+node run-pipeline.ts --local
+
+# With cloud validation quality pass
+node run-pipeline.ts --opus-validation
+
+# Local generation + cloud validation quality pass
+node run-pipeline.ts --local --opus-validation
+```
+
+The `--local` flag applies to both:
+- Sentence generation (Step 4)
+- Validation & fixing (Step 6, if triggered)
+
+The `--opus-validation` flag enables an optional quality pass using Claude Opus.
 
 ## Output Files
 

@@ -1,4 +1,5 @@
 import type { IntermediateVerb, Issue } from './types.ts';
+import { VertexAI } from '@google-cloud/vertexai';
 
 interface GeminiRequest {
   contents: Array<{
@@ -19,81 +20,142 @@ interface GeminiResponse {
   }>;
 }
 
+interface GeminiClientOptions {
+  apiKey?: string;
+  useAuth?: boolean;
+  projectId?: string;
+  location?: string;
+  debug?: boolean;
+}
+
 export class GeminiClient {
-  private apiKey: string;
-  private model: string = 'gemini-3-flash-preview'; // Stable model with good free tier
+  private apiKey?: string;
+  private vertexAI?: VertexAI;
+  private useAuth: boolean;
+  private model: string = 'gemini-2.0-flash-exp';
   private debug: boolean;
 
-  constructor(apiKey: string, debug: boolean = false) {
-    this.apiKey = apiKey;
-    this.debug = debug;
+  constructor(options: GeminiClientOptions | string) {
+    // Backward compatibility: if string passed, treat as API key
+    if (typeof options === 'string') {
+      this.apiKey = options;
+      this.useAuth = false;
+      this.debug = false;
+    } else {
+      this.apiKey = options.apiKey;
+      this.useAuth = options.useAuth || false;
+      this.debug = options.debug || false;
+
+      // Initialize Vertex AI if using OAuth
+      if (this.useAuth) {
+        const projectId = options.projectId || process.env.GOOGLE_CLOUD_PROJECT || 'viavereda-gemini';
+        const location = options.location || 'us-central1';
+        
+        this.vertexAI = new VertexAI({
+          project: projectId,
+          location: location
+        });
+      } else if (!this.apiKey) {
+        throw new Error('Either apiKey or useAuth must be provided');
+      }
+    }
   }
 
   private async callAPI(prompt: string): Promise<string> {
     if (this.debug) {
       console.log(`\n[DEBUG] Calling Gemini API with model: ${this.model}`);
+      console.log(`[DEBUG] Auth method: ${this.useAuth ? 'Vertex AI (OAuth/ADC)' : 'API Key'}`);
       console.log(`[DEBUG] Prompt length: ${prompt.length} chars`);
       console.log(`[DEBUG] First 200 chars: ${prompt.substring(0, 200)}...`);
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
-
-    const requestBody: GeminiRequest = {
-      contents: [{
-        role: 'user',
-        parts: [{ text: prompt }],
-      }],
-      generationConfig: {
-        temperature: 0.1,
-        responseMimeType: 'application/json',
-      },
-    };
 
     const maxRetries = 3;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestBody),
-        });
+        if (this.useAuth && this.vertexAI) {
+          // Vertex AI mode (OAuth/ADC)
+          const model = this.vertexAI.getGenerativeModel({
+            model: this.model,
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json'
+            }
+          });
 
-        if (!response.ok) {
-          const errorText = await response.text();
-
-          // Parse error details if JSON
-          let errorDetails = errorText;
-          try {
-            const errorJson = JSON.parse(errorText);
-            errorDetails = errorJson.error?.message || errorText;
-          } catch {
-            // Keep raw text if not JSON
+          const result = await model.generateContent(prompt);
+          const response = result.response;
+          
+          if (!response.candidates?.[0]?.content?.parts?.[0]?.text) {
+            throw new Error('Gemini API returned empty response');
           }
 
-          if (response.status === 429 && attempt < maxRetries) {
-            const delay = Math.pow(2, attempt) * 1000;
-            console.log(`  ⚠️  Rate limit (429): ${errorDetails}`);
-            console.log(`     Retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
-            continue;
+          const responseText = response.candidates[0].content.parts[0].text;
+
+          if (this.debug) {
+            console.log(`[DEBUG] Response length: ${responseText.length} chars`);
+            console.log(`[DEBUG] First 200 chars: ${responseText.substring(0, 200)}...`);
           }
 
-          throw new Error(`Gemini API error (${response.status}): ${errorDetails}`);
+          return responseText;
+        } else {
+          // API Key mode (Generative Language API)
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+          
+          const requestBody: GeminiRequest = {
+            contents: [{
+              role: 'user',
+              parts: [{ text: prompt }],
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          };
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody),
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+
+            // Parse error details if JSON
+            let errorDetails = errorText;
+            try {
+              const errorJson = JSON.parse(errorText);
+              errorDetails = errorJson.error?.message || errorText;
+            } catch {
+              // Keep raw text if not JSON
+            }
+
+            if (response.status === 429 && attempt < maxRetries) {
+              const delay = Math.pow(2, attempt) * 1000;
+              console.log(`  ⚠️  Rate limit (429): ${errorDetails}`);
+              console.log(`     Retrying in ${delay}ms...`);
+              await new Promise(resolve => setTimeout(resolve, delay));
+              continue;
+            }
+
+            throw new Error(`Gemini API error (${response.status}): ${errorDetails}`);
+          }
+
+          const data = await response.json() as GeminiResponse;
+
+          if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            throw new Error('Gemini API returned empty response');
+          }
+
+          const responseText = data.candidates[0].content.parts[0].text;
+
+          if (this.debug) {
+            console.log(`[DEBUG] Response length: ${responseText.length} chars`);
+            console.log(`[DEBUG] First 200 chars: ${responseText.substring(0, 200)}...`);
+          }
+
+          return responseText;
         }
-
-        const data = await response.json() as GeminiResponse;
-
-        if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
-          throw new Error('Gemini API returned empty response');
-        }
-
-        const responseText = data.candidates[0].content.parts[0].text;
-
-        if (this.debug) {
-          console.log(`[DEBUG] Response length: ${responseText.length} chars`);
-          console.log(`[DEBUG] First 200 chars: ${responseText.substring(0, 200)}...`);
-        }
-
-        return responseText;
       } catch (error) {
         if (attempt === maxRetries) {
           throw error;

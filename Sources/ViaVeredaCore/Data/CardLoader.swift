@@ -9,6 +9,7 @@ public enum CardLoaderError: Error {
 private struct AppDataV2: Codable {
     let version: String
     let metadata: Metadata
+    let presets: [PresetDTO]?
     let lemmas: [Lemma]
     let forms: [Form]
     let sentences: [Sentence]
@@ -18,6 +19,15 @@ private struct AppDataV2: Codable {
         let verbCount: Int
         let formCount: Int
         let sentenceCount: Int
+        let presetCount: Int?
+    }
+
+    struct PresetDTO: Codable {
+        let id: String
+        let name: String
+        let tenses: [String]
+        let verbs: [String]?
+        let persons: [String]?
     }
 
     struct Lemma: Codable {
@@ -176,6 +186,30 @@ public enum CardLoader {
         case "1p": return .nos
         case "3p": return .voces_eles_elas
         default: return nil
+        }
+    }
+
+    public static func loadPresetsFromAppData(from data: Data) throws -> [Preset] {
+        let decoder = JSONDecoder()
+        let appData = try decoder.decode(AppDataV2.self, from: data)
+
+        guard let presetDTOs = appData.presets else {
+            return []
+        }
+
+        return presetDTOs.compactMap { dto -> Preset? in
+            let tenses = dto.tenses.compactMap { Tense(rawValue: $0) }
+            guard !tenses.isEmpty else { return nil }
+
+            let persons = dto.persons?.compactMap { mapPersonString($0) }
+
+            return Preset(
+                id: dto.id,
+                name: dto.name,
+                tenses: tenses,
+                verbs: dto.verbs,
+                persons: persons
+            )
         }
     }
 }

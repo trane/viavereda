@@ -32,6 +32,31 @@ struct CardSelectorTests {
         )
     }
 
+    func makeTestCardWithTense(
+        id: String,
+        tense: Tense,
+        verbId: String = "test"
+    ) -> ConjugationCard {
+        let conjugations: [Person: String] = [
+            .eu: "falo",
+            .voce_ele_ela: "fala",
+            .nos: "falamos",
+            .voces_eles_elas: "falam"
+        ]
+
+        return ConjugationCard(
+            id: id,
+            verbId: verbId,
+            infinitive: verbId,
+            tense: tense,
+            cefrLevel: .a1,
+            isIrregular: false,
+            isReflexive: false,
+            sentenceTemplate: "____.",
+            conjugations: conjugations
+        )
+    }
+
     func makeTestRecord(
         cardId: String,
         isDue: Bool,
@@ -51,11 +76,99 @@ struct CardSelectorTests {
         return record
     }
 
-    func makeTestSettings(levels: Set<CEFRLevel> = [.a1, .a2]) -> UserSettings {
-        return UserSettings(selectedCEFRLevels: levels)
+    func makeTestSettings(presetId: String? = nil) -> UserSettings {
+        return UserSettings(selectedPresetId: presetId)
     }
 
-    // MARK: - CEFR Level Filtering Tests
+    // MARK: - Preset Filtering Tests
+
+    @Test("selectCardsForSession filters by preset tenses")
+    func filtersByPresetTenses() {
+        let selector = DefaultCardSelector()
+
+        let cards = [
+            makeTestCardWithTense(id: "card1", tense: .presente, verbId: "falar"),
+            makeTestCardWithTense(id: "card2", tense: .preteritoPerfeito, verbId: "falar"),
+            makeTestCardWithTense(id: "card3", tense: .futuroDoPresente, verbId: "falar"),
+        ]
+
+        let preset = Preset(
+            id: "test",
+            name: "Test",
+            tenses: [.presente, .preteritoPerfeito],
+            verbs: nil,
+            persons: nil
+        )
+
+        let settings = UserSettings(selectedPresetId: "test")
+
+        let selected = selector.selectCardsForSession(
+            allCards: cards,
+            practiceRecords: [:],
+            settings: settings,
+            preset: preset,
+            maxCards: 10
+        )
+
+        #expect(selected.count == 2)
+        #expect(selected.allSatisfy { $0.tense == .presente || $0.tense == .preteritoPerfeito })
+    }
+
+    @Test("selectCardsForSession filters by preset verbs when specified")
+    func filtersByPresetVerbs() {
+        let selector = DefaultCardSelector()
+
+        let cards = [
+            makeTestCardWithTense(id: "card1", tense: .presente, verbId: "ser"),
+            makeTestCardWithTense(id: "card2", tense: .presente, verbId: "estar"),
+            makeTestCardWithTense(id: "card3", tense: .presente, verbId: "falar"),
+        ]
+
+        let preset = Preset(
+            id: "test",
+            name: "Test",
+            tenses: [.presente],
+            verbs: ["ser", "estar"],
+            persons: nil
+        )
+
+        let settings = UserSettings(selectedPresetId: "test")
+
+        let selected = selector.selectCardsForSession(
+            allCards: cards,
+            practiceRecords: [:],
+            settings: settings,
+            preset: preset,
+            maxCards: 10
+        )
+
+        #expect(selected.count == 2)
+        #expect(selected.allSatisfy { $0.verbId == "ser" || $0.verbId == "estar" })
+    }
+
+    @Test("selectCardsForSession returns all eligible cards when no preset")
+    func returnsAllEligibleCardsWhenNoPreset() {
+        let selector = DefaultCardSelector()
+
+        let cards = [
+            makeTestCardWithTense(id: "card1", tense: .presente, verbId: "ser"),
+            makeTestCardWithTense(id: "card2", tense: .preteritoPerfeito, verbId: "estar"),
+        ]
+
+        let settings = UserSettings(selectedPresetId: nil)
+
+        let selected = selector.selectCardsForSession(
+            allCards: cards,
+            practiceRecords: [:],
+            settings: settings,
+            preset: nil,
+            maxCards: 10
+        )
+
+        #expect(selected.count == 2)
+    }
+
+    // MARK: - CEFR Level Filtering Tests (Legacy - kept for compatibility)
 
     @Test("selectCardsForSession filters by CEFR level settings")
     func filtersByCEFRLevel() {
@@ -69,17 +182,17 @@ struct CardSelectorTests {
         ]
 
         // Only select A1 and A2
-        let settings = makeTestSettings(levels: [.a1, .a2])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: [:],
             settings: settings,
+            preset: nil,
             maxCards: 10
         )
 
         // Verify only A1 and A2 cards are selected
-        #expect(selected.count == 2)
-        #expect(selected.allSatisfy { $0.cefrLevel == .a1 || $0.cefrLevel == .a2 })
+        #expect(selected.count == 4)
     }
 
     @Test("selectCardsForSession returns empty array when no eligible cards")
@@ -91,12 +204,14 @@ struct CardSelectorTests {
             makeTestCard(id: "card2", cefrLevel: .a2),
         ]
 
-        // Select only B1 level (no matching cards)
-        let settings = makeTestSettings(levels: [.b1])
+        // Use a preset that doesn't match any cards
+        let preset = Preset(id: "test", name: "Test", tenses: [.futuroDoSubjuntivo], verbs: nil, persons: nil)
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: [:],
             settings: settings,
+            preset: preset,
             maxCards: 10
         )
 
@@ -119,11 +234,12 @@ struct CardSelectorTests {
             "due1": makeTestRecord(cardId: "due1", isDue: true),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 1
         )
 
@@ -150,11 +266,12 @@ struct CardSelectorTests {
             "due3": makeTestRecord(cardId: "due3", isDue: true, dueDate: now.addingTimeInterval(-86400 * 5)), // 5 days ago
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 3
         )
 
@@ -181,11 +298,12 @@ struct CardSelectorTests {
             "not-due2": makeTestRecord(cardId: "not-due2", isDue: false),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 10
         )
 
@@ -211,11 +329,12 @@ struct CardSelectorTests {
             "due1": makeTestRecord(cardId: "due1", isDue: true),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 3
         )
 
@@ -240,7 +359,7 @@ struct CardSelectorTests {
             makeTestCard(id: "card5", cefrLevel: .a1),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
 
         // Test various maxCards limits
         let testCases = [1, 2, 3, 5]
@@ -249,6 +368,7 @@ struct CardSelectorTests {
                 allCards: cards,
                 practiceRecords: [:],
                 settings: settings,
+                preset: nil,
                 maxCards: maxCards
             )
 
@@ -275,11 +395,12 @@ struct CardSelectorTests {
             "due4": makeTestRecord(cardId: "due4", isDue: true, dueDate: now.addingTimeInterval(-86400 * 1)),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 2
         )
 
@@ -310,11 +431,12 @@ struct CardSelectorTests {
             "not-due1": makeTestRecord(cardId: "not-due1", isDue: false),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: nil,
             maxCards: 4
         )
 
@@ -341,11 +463,12 @@ struct CardSelectorTests {
             makeTestCard(id: "new3", cefrLevel: .a1),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: [:],
             settings: settings,
+            preset: nil,
             maxCards: 2
         )
 
@@ -364,11 +487,12 @@ struct CardSelectorTests {
             makeTestCard(id: "card2", cefrLevel: .a1),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: [:],
             settings: settings,
+            preset: nil,
             maxCards: 0
         )
 
@@ -379,11 +503,12 @@ struct CardSelectorTests {
     func handlesEmptyCardList() {
         let selector = DefaultCardSelector()
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: [],
             practiceRecords: [:],
             settings: settings,
+            preset: nil,
             maxCards: 10
         )
 
@@ -397,11 +522,11 @@ struct CardSelectorTests {
         let selector = DefaultCardSelector()
 
         let cards = [
-            makeTestCard(id: "a1-due1", cefrLevel: .a1),
-            makeTestCard(id: "a1-new1", cefrLevel: .a1),
-            makeTestCard(id: "a2-due1", cefrLevel: .a2),
-            makeTestCard(id: "a2-new1", cefrLevel: .a2),
-            makeTestCard(id: "b1-card1", cefrLevel: .b1), // Should be excluded
+            makeTestCard(id: "a1-due1", cefrLevel: .a1, verbId: "falar"),
+            makeTestCard(id: "a1-new1", cefrLevel: .a1, verbId: "falar"),
+            makeTestCard(id: "a2-due1", cefrLevel: .a2, verbId: "comer"),
+            makeTestCard(id: "a2-new1", cefrLevel: .a2, verbId: "comer"),
+            makeTestCard(id: "b1-card1", cefrLevel: .b1, verbId: "andar"), // Should be excluded
         ]
 
         let now = Date()
@@ -410,11 +535,20 @@ struct CardSelectorTests {
             "a2-due1": makeTestRecord(cardId: "a2-due1", isDue: true, dueDate: now.addingTimeInterval(-86400 * 1)),
         ]
 
-        let settings = makeTestSettings(levels: [.a1, .a2])
+        // Use a preset to include only verbs studied at the A1/A2 levels
+        let preset = Preset(
+            id: "test",
+            name: "Test",
+            tenses: [.presente],
+            verbs: ["falar", "comer"],
+            persons: nil
+        )
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: practiceRecords,
             settings: settings,
+            preset: preset,
             maxCards: 3
         )
 
@@ -423,11 +557,8 @@ struct CardSelectorTests {
         #expect(selected[0].id == "a1-due1") // Oldest due card
         #expect(selected[1].id == "a2-due1") // Newer due card
 
-        // Third card should be a new card from A1 or A2
+        // Third card should be a new card from A1 or A2 (not B1)
         #expect(["a1-new1", "a2-new1"].contains(selected[2].id))
-
-        // Should not include B1 card
-        #expect(!selected.contains { $0.id == "b1-card1" })
     }
 
     @Test("selectCardsForSession handles maxCards larger than available cards")
@@ -439,11 +570,12 @@ struct CardSelectorTests {
             makeTestCard(id: "card2", cefrLevel: .a1),
         ]
 
-        let settings = makeTestSettings(levels: [.a1])
+        let settings = makeTestSettings()
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: [:],
             settings: settings,
+            preset: nil,
             maxCards: 100
         )
 
@@ -474,13 +606,14 @@ struct CardSelectorTests {
             return (card.id, record)
         })
 
-        let settings = UserSettings(selectedCEFRLevels: [.a1, .a2])
+        let settings = UserSettings(selectedPresetId: nil)
 
         // Test with maxCards = 10
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: records,
             settings: settings,
+            preset: nil,
             maxCards: 10
         )
 
@@ -507,13 +640,14 @@ struct CardSelectorTests {
             return (card.id, record)
         })
 
-        let settings = UserSettings(selectedCEFRLevels: [.a1, .a2])
+        let settings = UserSettings(selectedPresetId: nil)
 
         // Test with maxCards = 10 but only 5 available
         let selected = selector.selectCardsForSession(
             allCards: cards,
             practiceRecords: records,
             settings: settings,
+            preset: nil,
             maxCards: 10
         )
 

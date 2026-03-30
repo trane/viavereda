@@ -25,9 +25,42 @@
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import { datasetPaths } from './lib/dataset-paths.ts';
 import type { Form, FormsData, Sentence, CefrLevel, PersonCode } from './lib/dataset-types.ts';
 import { LLMClient } from './lib/llm-client.ts';
+import type { LLMProvider, LLMConfig } from './lib/llm-client.ts';
+
+// Parse CLI arguments
+const { values } = parseArgs({
+  options: {
+    test: { type: 'boolean' },
+    limit: { type: 'string' },
+    local: { type: 'boolean' },
+    provider: { type: 'string' },
+    'local-url': { type: 'string' },
+  },
+});
+
+// Determine provider (priority: CLI flag > env var > default)
+let provider: LLMProvider = 'anthropic';
+if (values.local) {
+  provider = 'local';
+} else if (values.provider) {
+  provider = values.provider as LLMProvider;
+} else if (process.env.LLM_PROVIDER) {
+  provider = process.env.LLM_PROVIDER as LLMProvider;
+}
+
+// Build config
+const llmConfig: LLMConfig = {
+  provider,
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+  localUrl: values['local-url'] || 
+            process.env.LOCAL_LLM_URL || 
+            'http://localhost:1234',
+  localModel: process.env.LOCAL_LLM_MODEL || 'Qwen3-32B',
+};
 
 interface FormWithLemma extends Form {
   lemma: string;
@@ -109,7 +142,7 @@ async function findFormsWithoutSentences(forms: FormWithLemma[]): Promise<FormWi
   });
 }
 
-function getCefrGuidance(level: CefrLevel): string {
+export function getCefrGuidance(level: CefrLevel): string {
   const guidance: Record<CefrLevel, string> = {
     'A1': 'A1: Use simple daily contexts (eating, sleeping, basic emotions). Use common vocabulary only. Avoid complex grammar.',
     'A2': 'A2: Familiar contexts (work, family, shopping). Simple conditionals OK. Varied vocabulary.',
@@ -129,6 +162,105 @@ interface GeneratedSentence {
   form: string;
   sentence: string;
   cefrLevel: CefrLevel;
+}
+
+/**
+ * Build prompt optimized for Claude models with rich context and examples
+ */
+export function buildClaudePrompt(
+  representativeForms: FormWithLemma[],
+  formsForPrompt: Array<{ lemma: string; tense: string; person: PersonCode; form: string; cefrLevel: CefrLevel }>
+): { prompt: string; systemPrompt: string } {
+  const prompt = `Generate exactly ONE natural Brazilian Portuguese sentence for EACH of the ${representativeForms.length} verb forms below:
+
+${formsForPrompt.map(f => `- Lemma: ${f.lemma}, Tense: ${f.tense}, Person: ${f.person}, Form: ${f.form}, CEFR Level: ${f.cefrLevel}`).join('\n')}
+
+CRITICAL: Generate exactly ONE sentence per form above. Return EXACTLY ${representativeForms.length} sentence objects.
+
+Requirements for each sentence:
+- Use the EXACT form provided naturally in the sentence
+- Match vocabulary difficulty to the CEFR level
+- Keep sentences 7-15 words long
+- Include context that makes the tense/usage clear
+- DO NOT include explicit subject pronouns like "Eu", "Ele", "Nós"
+- Use EXACTLY ONE "____" (4 underscores) as placeholder WHERE THE VERB FORM GOES
+- Each sentence must contain exactly one blank
+
+CEFR Level Guidance:
+${getCefrGuidance(formsForPrompt[0].cefrLevel)}
+
+Examples of CORRECT sentences:
+✓ "____ muito feliz hoje porque ganhei um presente especial." (for "sou" - presente)
+✓ "Ontem ____ ao mercado para comprar frutas e verduras frescas." (for "fui" - preterito-perfeito)
+✓ "____ professor de português há muitos anos nesta escola." (for "sou" - presente)
+
+Examples of INCORRECT sentences:
+✗ "Eu ____ feliz." (has explicit subject)
+✗ "____ ____ duas vezes." (multiple blanks)
+✗ "Ele ____ professor." (has explicit subject)
+✗ "____ feliz." (too short - less than 7 words)
+✗ "____ no parque ontem. ____ muito divertido." (two sentences for one form - NEVER do this)
+
+OUTPUT FORMAT:
+Return a JSON array with EXACTLY ${representativeForms.length} objects. Each object must have these keys: "lemma", "tense", "person", "form", "sentence", "cefrLevel".
+Start your response with [ and end with ]. Do not include any explanations before or after the JSON.
+
+Example output format:
+[{"lemma":"ser","tense":"presente","person":"1s","form":"sou","sentence":"____ muito feliz hoje.","cefrLevel":"A1"},{"lemma":"ir","tense":"preterito-perfeito","person":"1s","form":"fui","sentence":"Ontem ____ ao mercado.","cefrLevel":"A1"}]`;
+
+  const systemPrompt = "You are an expert in Brazilian Portuguese. Generate natural, pedagogically appropriate sentences with blanks. Output ONLY valid JSON - no explanations, no markdown, no extra text.";
+
+  return { prompt, systemPrompt };
+}
+
+/**
+ * Build prompt optimized for local models with clearer structure and fewer examples
+ * NOTE: Currently identical to buildClaudePrompt for baseline testing
+ */
+export function buildLocalPrompt(
+  representativeForms: FormWithLemma[],
+  formsForPrompt: Array<{ lemma: string; tense: string; person: PersonCode; form: string; cefrLevel: CefrLevel }>
+): { prompt: string; systemPrompt: string } {
+  const prompt = `Generate exactly ONE natural Brazilian Portuguese sentence for EACH of the ${representativeForms.length} verb forms below:
+
+${formsForPrompt.map(f => `- Lemma: ${f.lemma}, Tense: ${f.tense}, Person: ${f.person}, Form: ${f.form}, CEFR Level: ${f.cefrLevel}`).join('\n')}
+
+CRITICAL: Generate exactly ONE sentence per form above. Return EXACTLY ${representativeForms.length} sentence objects.
+
+Requirements for each sentence:
+- Use the EXACT form provided naturally in the sentence
+- Match vocabulary difficulty to the CEFR level
+- Keep sentences 7-15 words long
+- Include context that makes the tense/usage clear
+- DO NOT include explicit subject pronouns like "Eu", "Ele", "Nós"
+- Use EXACTLY ONE "____" (4 underscores) as placeholder WHERE THE VERB FORM GOES
+- Each sentence must contain exactly one blank
+
+CEFR Level Guidance:
+${getCefrGuidance(formsForPrompt[0].cefrLevel)}
+
+Examples of CORRECT sentences:
+✓ "____ muito feliz hoje porque ganhei um presente especial." (for "sou" - presente)
+✓ "Ontem ____ ao mercado para comprar frutas e verduras frescas." (for "fui" - preterito-perfeito)
+✓ "____ professor de português há muitos anos nesta escola." (for "sou" - presente)
+
+Examples of INCORRECT sentences:
+✗ "Eu ____ feliz." (has explicit subject)
+✗ "____ ____ duas vezes." (multiple blanks)
+✗ "Ele ____ professor." (has explicit subject)
+✗ "____ feliz." (too short - less than 7 words)
+✗ "____ no parque ontem. ____ muito divertido." (two sentences for one form - NEVER do this)
+
+OUTPUT FORMAT:
+Return a JSON array with EXACTLY ${representativeForms.length} objects. Each object must have these keys: "lemma", "tense", "person", "form", "sentence", "cefrLevel".
+Start your response with [ and end with ]. Do not include any explanations before or after the JSON.
+
+Example output format:
+[{"lemma":"ser","tense":"presente","person":"1s","form":"sou","sentence":"____ muito feliz hoje.","cefrLevel":"A1"},{"lemma":"ir","tense":"preterito-perfeito","person":"1s","form":"fui","sentence":"Ontem ____ ao mercado.","cefrLevel":"A1"}]`;
+
+  const systemPrompt = "You are an expert in Brazilian Portuguese. Generate natural, pedagogically appropriate sentences with blanks. Output ONLY valid JSON - no explanations, no markdown, no extra text.";
+
+  return { prompt, systemPrompt };
 }
 
 async function generateSentenceBatch(
@@ -156,39 +288,10 @@ async function generateSentenceBatch(
     cefrLevel: f.cefrLevel
   }));
 
-  const prompt = `Generate exactly ONE natural Brazilian Portuguese sentence for EACH of the ${representativeForms.length} verb forms below:
-
-${formsForPrompt.map(f => `- Lemma: ${f.lemma}, Tense: ${f.tense}, Person: ${f.person}, Form: ${f.form}, CEFR Level: ${f.cefrLevel}`).join('\n')}
-
-CRITICAL: Generate exactly ONE sentence per form above. Return EXACTLY ${representativeForms.length} sentence objects.
-
-Requirements for each sentence:
-- Use the EXACT form provided naturally in the sentence
-- Match vocabulary difficulty to the CEFR level
-- Keep sentences 7-15 words long
-- Include context that makes the tense/usage clear
-- DO NOT include explicit subject pronouns like "Eu", "Ele", "Nós"
-- Use EXACTLY ONE "____" (4 underscores) as placeholder WHERE THE VERB FORM GOES
-- Each sentence must contain exactly one blank
-
-CEFR Level Guidance:
-${getCefrGuidance(formsForPrompt[0].cefrLevel)}
-
-Examples of CORRECT sentences:
-✓ "____ muito feliz hoje." (for "sou" - presente)
-✓ "Ontem ____ ao mercado." (for "fui" - preterito-perfeito)
-✓ "____ professor de português." (for "sou" - presente)
-
-Examples of INCORRECT sentences:
-✗ "Eu ____ feliz." (has explicit subject)
-✗ "____ ____ duas vezes." (multiple blanks)
-✗ "Ele ____ professor." (has explicit subject)
-✗ "____ no parque ontem. ____ muito divertido." (two sentences for one form - NEVER do this)
-
-Return ONLY a minified JSON array with EXACTLY ${representativeForms.length} objects:
-[{"lemma":"verb","tense":"tense-id","person":"1s","form":"form","sentence":"____ sentence.","cefrLevel":"A1"}]`;
-
-  const systemPrompt = "You are an expert in Brazilian Portuguese. Generate natural, pedagogically appropriate sentences with blanks. Output minified JSON only.";
+  // Use different prompts based on provider
+  const { prompt, systemPrompt } = llmConfig.provider === 'local' 
+    ? buildLocalPrompt(representativeForms, formsForPrompt)
+    : buildClaudePrompt(representativeForms, formsForPrompt);
 
   const generated = await llmClient.generateJSON<GeneratedSentence[]>(prompt, systemPrompt);
 
@@ -322,13 +425,14 @@ async function generateWithRetry<T>(
 async function generateSentences() {
   console.log("💬 Generating sentence templates from forms dataset...\n");
 
-  // Check for API key
-  const anthropicKey = process.env.ANTHROPIC_API_KEY;
-  if (!anthropicKey) {
-    throw new Error("ANTHROPIC_API_KEY not set in environment");
-  }
+  const llmClient = new LLMClient(llmConfig);
 
-  const llmClient = new LLMClient(anthropicKey);
+  // Log which provider is being used
+  const providerEmoji = provider === 'local' ? '🏠' : '☁️';
+  const modelInfo = provider === 'local' && llmConfig.localModel 
+    ? ` (${llmConfig.localModel})` 
+    : '';
+  console.log(`${providerEmoji} Using ${provider} provider${modelInfo}\n`);
 
   // Load all forms
   console.log("Loading forms from Data/derived/forms/...");
@@ -412,52 +516,57 @@ const testLimit = process.argv.includes('--limit')
   ? parseInt(process.argv[process.argv.indexOf('--limit') + 1], 10)
   : 5;
 
-if (isTestMode) {
-  console.log(`\n🧪 TEST MODE: Generating sentences for first ${testLimit} forms only\n`);
+// Only run if this file is executed directly (not imported)
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (isTestMode) {
+    console.log(`\n🧪 TEST MODE: Generating sentences for first ${testLimit} forms only\n`);
 
-  // Override the main function to test on limited forms
-  (async () => {
-    const anthropicKey = process.env.ANTHROPIC_API_KEY;
-    if (!anthropicKey) {
-      throw new Error("ANTHROPIC_API_KEY not set in environment");
-    }
+    // Override the main function to test on limited forms
+    (async () => {
+      const llmClient = new LLMClient(llmConfig);
 
-    const llmClient = new LLMClient(anthropicKey);
+      // Log which provider is being used
+      const providerEmoji = provider === 'local' ? '🏠' : '☁️';
+      const modelInfo = provider === 'local' && llmConfig.localModel 
+        ? ` (${llmConfig.localModel})` 
+        : '';
+      console.log(`${providerEmoji} Using ${provider} provider${modelInfo}\n`);
 
-    console.log("Loading forms...");
-    const allForms = await loadAllForms();
-    console.log(`Loaded ${allForms.length} forms\n`);
+      console.log("Loading forms...");
+      const allForms = await loadAllForms();
+      console.log(`Loaded ${allForms.length} forms\n`);
 
-    const formsWithoutSentences = await findFormsWithoutSentences(allForms);
-    console.log(`Found ${formsWithoutSentences.length} forms without sentences\n`);
+      const formsWithoutSentences = await findFormsWithoutSentences(allForms);
+      console.log(`Found ${formsWithoutSentences.length} forms without sentences\n`);
 
-    // Take just the first few for testing
-    const testForms = formsWithoutSentences.slice(0, testLimit);
-    console.log(`Testing with ${testForms.length} forms...\n`);
+      // Take just the first few for testing
+      const testForms = formsWithoutSentences.slice(0, testLimit);
+      console.log(`Testing with ${testForms.length} forms...\n`);
 
-    const generated = await generateWithRetry(() =>
-      generateSentenceBatch(testForms, llmClient)
-    );
+      const generated = await generateWithRetry(() =>
+        generateSentenceBatch(testForms, llmClient)
+      );
 
-    console.log(`\nGenerated ${generated.length} sentences:\n`);
+      console.log(`\nGenerated ${generated.length} sentences:\n`);
 
-    for (const sentence of generated) {
-      console.log(`  ${sentence.lemma} (${sentence.tense}, ${sentence.cefrLevel}):`);
-      console.log(`    Form: ${sentence.form}`);
-      console.log(`    Sentence: ${sentence.sentence}\n`);
+      for (const sentence of generated) {
+        console.log(`  ${sentence.lemma} (${sentence.tense}, ${sentence.cefrLevel}):`);
+        console.log(`    Form: ${sentence.form}`);
+        console.log(`    Sentence: ${sentence.sentence}\n`);
 
-      // Save the sentence
-      await createAndSaveSentence(sentence);
-    }
+        // Save the sentence
+        await createAndSaveSentence(sentence);
+      }
 
-    console.log(`✅ Test complete: ${generated.length} sentences generated and saved\n`);
-  })().catch((error) => {
-    console.error("❌ Error:", error.message);
-    process.exit(1);
-  });
-} else {
-  generateSentences().catch((error) => {
-    console.error("❌ Error:", error.message);
-    process.exit(1);
-  });
+      console.log(`✅ Test complete: ${generated.length} sentences generated and saved\n`);
+    })().catch((error) => {
+      console.error("❌ Error:", error.message);
+      process.exit(1);
+    });
+  } else {
+    generateSentences().catch((error) => {
+      console.error("❌ Error:", error.message);
+      process.exit(1);
+    });
+  }
 }

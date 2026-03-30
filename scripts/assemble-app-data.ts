@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { datasetPaths } from './lib/dataset-paths.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { loadAndTransformPresets } from './transform-presets.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -23,6 +24,7 @@ const __dirname = dirname(__filename);
 interface AppDataV2 {
   version: string;
   metadata: Metadata;
+  presets: Preset[];
   lemmas: Lemma[];
   forms: Form[];
   sentences: Sentence[];
@@ -34,6 +36,7 @@ interface Metadata {
   verbCount: number;
   formCount: number;
   sentenceCount: number;
+  presetCount: number;
 }
 
 interface Lemma {
@@ -74,6 +77,14 @@ interface Index {
   formsByLemma: Record<string, string[]>;
   formsByCefr: Record<string, string[]>;
   sentencesByForm: Record<string, string[]>;
+}
+
+interface Preset {
+  id: string;
+  name: string;
+  tenses: string[];
+  verbs: string[] | null;
+  persons: string[] | null;
 }
 
 // ============================================================================
@@ -231,6 +242,11 @@ export async function assembleAppData(): Promise<void> {
     transitivity: l.transitivity
   }));
 
+  // Load presets
+  console.log('\n📋 Loading presets...');
+  const presets = await loadAndTransformPresets();
+  console.log(`   Found ${presets.length} presets`);
+
   // Load all forms
   console.log('\n📋 Loading forms...');
   const forms: Form[] = [];
@@ -276,8 +292,10 @@ export async function assembleAppData(): Promise<void> {
       generated: new Date().toISOString(),
       verbCount: lemmas.length,
       formCount: forms.length,
-      sentenceCount: sentences.length
+      sentenceCount: sentences.length,
+      presetCount: presets.length
     },
+    presets,
     lemmas,
     forms,
     sentences,
@@ -287,7 +305,7 @@ export async function assembleAppData(): Promise<void> {
   // Write to file
   const paths = [
     join(__dirname, '../Data/app-data.json'),
-    join(__dirname, '../Via Vereda/app-data.json'),
+    join(__dirname, '../ViaVereda/app-data.json'),
     join(__dirname, '../ViaVeredaApp/app-data.json')
   ];
 

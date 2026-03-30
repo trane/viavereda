@@ -22,19 +22,14 @@ struct SettingsRepositoryTests {
         let container = try makeTestContainer()
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
-        // Create and save settings
-        let levels: Set<CEFRLevel> = [.a1, .a2, .b1]
-        let settings = UserSettings(selectedCEFRLevels: levels)
+        // Create and save settings with a preset
+        let settings = UserSettings(selectedPresetId: "preset-a1")
 
         try await repository.saveSettings(settings)
 
         // Retrieve and verify
         let retrieved = try await repository.getSettings()
-        #expect(retrieved.selectedCEFRLevels == levels)
-        #expect(retrieved.selectedCEFRLevels.count == 3)
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.a1))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.a2))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.b1))
+        #expect(retrieved.selectedPresetId == "preset-a1")
     }
 
     @Test("Update existing settings")
@@ -43,21 +38,24 @@ struct SettingsRepositoryTests {
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
         // Create and save initial settings
-        let initialLevels: Set<CEFRLevel> = [.a1]
-        let initialSettings = UserSettings(selectedCEFRLevels: initialLevels)
+        let initialSettings = UserSettings(selectedPresetId: "preset-a1", cardsPerSession: 12)
 
         try await repository.saveSettings(initialSettings)
 
         // Update settings
-        let updatedLevels: Set<CEFRLevel> = [.a1, .a2, .b1, .b2]
-        let updatedSettings = UserSettings(selectedCEFRLevels: updatedLevels)
+        let updatedSettings = UserSettings(
+            selectedPresetId: "preset-b2",
+            cardsPerSession: 18,
+            language: .english
+        )
 
         try await repository.saveSettings(updatedSettings)
 
         // Verify update
         let retrieved = try await repository.getSettings()
-        #expect(retrieved.selectedCEFRLevels == updatedLevels)
-        #expect(retrieved.selectedCEFRLevels.count == 4)
+        #expect(retrieved.selectedPresetId == "preset-b2")
+        #expect(retrieved.cardsPerSession == 18)
+        #expect(retrieved.language == .english)
     }
 
     @Test("Returns default settings when none exist")
@@ -68,15 +66,10 @@ struct SettingsRepositoryTests {
         // Try to get settings from empty repository
         let retrieved = try await repository.getSettings()
 
-        // Default settings should contain all CEFR levels
-        #expect(retrieved.selectedCEFRLevels == Set(CEFRLevel.allCases))
-        #expect(retrieved.selectedCEFRLevels.count == 6)
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.a1))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.a2))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.b1))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.b2))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.c1))
-        #expect(retrieved.selectedCEFRLevels.contains(CEFRLevel.c2))
+        // Default settings should have no selected preset and default preferences
+        #expect(retrieved.selectedPresetId == nil)
+        #expect(retrieved.cardsPerSession == 10)
+        #expect(retrieved.language == .portuguese)
     }
 
     @Test("Singleton pattern works")
@@ -85,96 +78,115 @@ struct SettingsRepositoryTests {
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
         // Save first settings
-        let settings1 = UserSettings(selectedCEFRLevels: [.a1])
+        let settings1 = UserSettings(selectedPresetId: "preset-a1")
         try await repository.saveSettings(settings1)
 
         // Save second settings (should update, not create new)
-        let settings2 = UserSettings(selectedCEFRLevels: [CEFRLevel.b1, CEFRLevel.b2])
+        let settings2 = UserSettings(selectedPresetId: "preset-bundle")
         try await repository.saveSettings(settings2)
 
         // Verify singleton behavior by retrieving - should get the updated values
         let retrieved = try await repository.getSettings()
-        #expect(retrieved.selectedCEFRLevels == [CEFRLevel.b1, CEFRLevel.b2])
+        #expect(retrieved.selectedPresetId == "preset-bundle")
     }
 
-    @Test("Set<CEFRLevel> conversion works correctly")
-    func cefrLevelSetConversion() async throws {
+    @Test("Clearing selected preset persists correctly")
+    func clearingSelectedPresetPersists() async throws {
         let container = try makeTestContainer()
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
-        // Test with various combinations of levels
-        let testCases: [Set<CEFRLevel>] = [
-            [.a1],
-            [.a1, .a2],
-            [.b1, .b2, .c1],
-            [.a1, .b1, .c1],
-            Set(CEFRLevel.allCases)
-        ]
+        // Save with a preset selection
+        let presetSettings = UserSettings(selectedPresetId: "preset-a2")
+        try await repository.saveSettings(presetSettings)
 
-        for levels in testCases {
-            let settings = UserSettings(selectedCEFRLevels: levels)
-            try await repository.saveSettings(settings)
+        // Clear selection and persist again
+        let clearedSettings = UserSettings(selectedPresetId: nil)
+        try await repository.saveSettings(clearedSettings)
 
-            let retrieved = try await repository.getSettings()
-            #expect(retrieved.selectedCEFRLevels == levels)
-        }
+        let retrieved = try await repository.getSettings()
+        #expect(retrieved.selectedPresetId == nil)
     }
 
-    @Test("Empty CEFR level set persists correctly")
-    func emptyLevelSetPersists() async throws {
+    @Test("Nil selected preset persists correctly")
+    func nilSelectedPresetPersists() async throws {
         let container = try makeTestContainer()
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
-        // Create settings with empty level set
-        let emptyLevels: Set<CEFRLevel> = []
-        let settings = UserSettings(selectedCEFRLevels: emptyLevels)
+        // Create settings with no preset selection
+        let settings = UserSettings(selectedPresetId: nil)
 
         try await repository.saveSettings(settings)
 
         // Retrieve and verify
         let retrieved = try await repository.getSettings()
-        #expect(retrieved.selectedCEFRLevels.isEmpty)
+        #expect(retrieved.selectedPresetId == nil)
     }
 
-    @Test("All CEFR levels can be stored")
-    func allLevelsCanBeStored() async throws {
+    @Test("Preset identifier persists correctly")
+    func presetIdentifierPersists() async throws {
         let container = try makeTestContainer()
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
-        // Create settings with all levels
-        let allLevels = Set(CEFRLevel.allCases)
-        let settings = UserSettings(selectedCEFRLevels: allLevels)
+        // Create settings with a preset selection
+        let settings = UserSettings(selectedPresetId: "preset-full")
 
         try await repository.saveSettings(settings)
 
-        // Retrieve and verify all levels are present
+        // Retrieve and verify preset persists
         let retrieved = try await repository.getSettings()
-        #expect(retrieved.selectedCEFRLevels == allLevels)
-
-        for level in CEFRLevel.allCases {
-            #expect(retrieved.selectedCEFRLevels.contains(level))
-        }
+        #expect(retrieved.selectedPresetId == "preset-full")
     }
 
-    @Test("Settings persist after multiple saves")
-    func persistsAfterMultipleSaves() async throws {
+    @Test("Save and retrieve cardsPerSession")
+    func saveAndRetrieveCardsPerSession() async throws {
         let container = try makeTestContainer()
         let repository = SwiftDataSettingsRepository(modelContainer: container)
 
-        // Save multiple times with different values
-        let iterations = [
-            [CEFRLevel.a1, .a2],
-            [.b1],
-            [.c1, .c2],
-            [.a1, .b1, .c1]
-        ]
+        // Create and save settings with custom cardsPerSession
+        let settings = UserSettings(cardsPerSession: 25)
 
-        for levels in iterations {
-            let settings = UserSettings(selectedCEFRLevels: Set(levels))
-            try await repository.saveSettings(settings)
+        try await repository.saveSettings(settings)
 
-            let retrieved = try await repository.getSettings()
-            #expect(retrieved.selectedCEFRLevels == Set(levels))
-        }
+        // Retrieve and verify
+        let retrieved = try await repository.getSettings()
+        #expect(retrieved.cardsPerSession == 25)
+    }
+
+    @Test("Default cardsPerSession is 10")
+    func defaultCardsPerSession() async throws {
+        let container = try makeTestContainer()
+        let repository = SwiftDataSettingsRepository(modelContainer: container)
+
+        // Get default settings
+        let retrieved = try await repository.getSettings()
+        #expect(retrieved.cardsPerSession == 10)
+    }
+
+    @Test("Save and retrieve language setting")
+    func saveAndRetrieveLanguage() async throws {
+        let container = try makeTestContainer()
+        let repository = SwiftDataSettingsRepository(modelContainer: container)
+
+        // Test English
+        let enSettings = UserSettings(language: .english)
+        try await repository.saveSettings(enSettings)
+        let retrievedEn = try await repository.getSettings()
+        #expect(retrievedEn.language == .english)
+
+        // Test Portuguese
+        let ptSettings = UserSettings(language: .portuguese)
+        try await repository.saveSettings(ptSettings)
+        let retrievedPt = try await repository.getSettings()
+        #expect(retrievedPt.language == .portuguese)
+    }
+
+    @Test("Default language is Portuguese")
+    func defaultLanguage() async throws {
+        let container = try makeTestContainer()
+        let repository = SwiftDataSettingsRepository(modelContainer: container)
+
+        // Get default settings
+        let retrieved = try await repository.getSettings()
+        #expect(retrieved.language == .portuguese)
     }
 }

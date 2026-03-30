@@ -28,26 +28,26 @@ struct SessionCompleteView: View {
                 .accessibilityIdentifier("completionIcon")
 
             // Title
-            Text("Session Complete!")
+            Text("session.complete")
                 .font(.largeTitle.weight(.bold))
 
             // Stats
             VStack(spacing: 16) {
                 StatRow(
-                    label: "Cards Mastered",
+                    label: "session.stats.mastered",
                     value: "\(totalCards)",
                     icon: "checkmark.circle.fill"
                 )
 
                 StatRow(
-                    label: "Initial Pass Accuracy",
+                    label: "session.stats.accuracy",
                     value: "\(initialPassCorrect)/\(totalCards)",
                     icon: "target"
                 )
 
                 if cardsNeededReview > 0 {
                     StatRow(
-                        label: "Cards Reviewed",
+                        label: "session.stats.reviewed",
                         value: "\(cardsNeededReview)",
                         icon: "arrow.triangle.2.circlepath"
                     )
@@ -64,7 +64,7 @@ struct SessionCompleteView: View {
                 Button {
                     onPracticeMore()
                 } label: {
-                    Text("Practice More")
+                    Text("session.practice.more")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -77,7 +77,7 @@ struct SessionCompleteView: View {
                 Button {
                     onDone()
                 } label: {
-                    Text("Done")
+                    Text("session.done")
                         .font(.body.weight(.medium))
                         .foregroundStyle(theme.primary)
                         .frame(maxWidth: .infinity)
@@ -95,7 +95,7 @@ struct SessionCompleteView: View {
 
 struct StatRow: View {
     @Environment(\.theme) var theme
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     let icon: String
 

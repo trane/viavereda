@@ -270,8 +270,8 @@ describe('App Data Assembly - Indexes', () => {
 
     // Every form ID in the index should exist in forms array
     for (const [lemmaId, formIds] of Object.entries(index.formsByLemma)) {
-      for (const formId of formIds) {
-        const form = forms.find((f) => f.id === formId);
+      for (const formId of formIds as string[]) {
+        const form = forms.find((f: any) => f.id === formId);
         assert.ok(
           form,
           `Form ${formId} in index should exist in forms array`
@@ -316,8 +316,8 @@ describe('App Data Assembly - Indexes', () => {
     for (const [formId, sentenceIds] of Object.entries(
       index.sentencesByForm
     )) {
-      for (const sentenceId of sentenceIds) {
-        const sentence = sentences.find((s) => s.id === sentenceId);
+      for (const sentenceId of sentenceIds as string[]) {
+        const sentence = sentences.find((s: any) => s.id === sentenceId);
         assert.ok(
           sentence,
           `Sentence ${sentenceId} in index should exist in sentences array`
@@ -338,18 +338,18 @@ describe('App Data Assembly - Indexes', () => {
     if (!formWithSentences) return; // Skip if no sentences
 
     const [formId, sentenceIds] = formWithSentences;
-    const form = forms.find((f) => f.id === formId);
+    const form = forms.find((f: any) => f.id === formId);
     assert.ok(form, `Form ${formId} should exist`);
 
     // Each sentence should reference the form's lemma and tense
-    for (const sentenceId of sentenceIds) {
-      const sentence = sentences.find((s) => s.id === sentenceId);
+    for (const sentenceId of sentenceIds as string[]) {
+      const sentence = sentences.find((s: any) => s.id === sentenceId);
       assert.ok(sentence, `Sentence ${sentenceId} should exist`);
 
       // Check if any blank's valid array contains this form's lemma and tense
-      const hasMatchingBlank = sentence!.blanks.some((blank) =>
+      const hasMatchingBlank = sentence!.blanks.some((blank: any) =>
         blank.valid.some(
-          (v) => v.lemma === form!.lemma && v.tense === form!.tense
+          (v: any) => v.lemma === form!.lemma && v.tense === form!.tense
         )
       );
 
@@ -380,7 +380,7 @@ describe('App Data Assembly - Data Consistency', () => {
     const appData = JSON.parse(content);
 
     const { lemmas, forms } = appData;
-    const lemmaIds = new Set(lemmas.map((l) => l.id));
+    const lemmaIds = new Set(lemmas.map((l: any) => l.id));
 
     for (const form of forms) {
       assert.ok(
@@ -396,7 +396,7 @@ describe('App Data Assembly - Data Consistency', () => {
     const appData = JSON.parse(content);
 
     const { lemmas } = appData;
-    const ids = lemmas.map((l) => l.id);
+    const ids = lemmas.map((l: any) => l.id);
     const uniqueIds = new Set(ids);
 
     assert.strictEqual(
@@ -412,7 +412,7 @@ describe('App Data Assembly - Data Consistency', () => {
     const appData = JSON.parse(content);
 
     const { forms } = appData;
-    const ids = forms.map((f) => f.id);
+    const ids = forms.map((f: any) => f.id);
     const uniqueIds = new Set(ids);
 
     assert.strictEqual(
@@ -428,7 +428,7 @@ describe('App Data Assembly - Data Consistency', () => {
     const appData = JSON.parse(content);
 
     const { sentences } = appData;
-    const ids = sentences.map((s) => s.id);
+    const ids = sentences.map((s: any) => s.id);
     const uniqueIds = new Set(ids);
 
     assert.strictEqual(

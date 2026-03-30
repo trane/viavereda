@@ -50,6 +50,13 @@ struct HomeView: View {
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
             }
+            .onChange(of: showingSettings) { oldValue, newValue in
+                if oldValue == true && newValue == false {
+                    Task {
+                        await viewModel?.loadData()
+                    }
+                }
+            }
             .navigationDestination(isPresented: $isShowingPractice) {
                 PracticeSessionView(cards: sessionCards)
             }

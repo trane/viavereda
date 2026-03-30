@@ -19,7 +19,7 @@ struct PracticeSessionView: View {
                         .tint(theme.primary)
                         .accessibilityIdentifier("practiceProgress")
 
-                    Text(progressText(for: vm))
+                    progressText(for: vm)
                         .font(.caption)
                         .foregroundStyle(theme.secondaryText)
                 }
@@ -46,7 +46,7 @@ struct PracticeSessionView: View {
                             }
                         }
 
-                    case .showingResult(let card, let person, let subjectVariant, let userAnswer, let isCorrect):
+                    case .showingResult(let card, let person, _, let userAnswer, let isCorrect):
                         PracticeResultView(
                             card: card,
                             person: person,
@@ -92,14 +92,19 @@ struct PracticeSessionView: View {
             }
         }
         .confirmationDialog(
-            "Progress won't be saved if you quit now",
+            Text("practice.quit.title"),
             isPresented: $showQuitConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Quit", role: .destructive) {
+            Button(role: .destructive) {
                 dismiss()
+            } label: {
+                Text("practice.quit.confirm")
             }
-            Button("Continue Practicing", role: .cancel) {}
+            Button(role: .cancel) {
+            } label: {
+                Text("practice.quit.cancel")
+            }
         }
         .task {
             if viewModel == nil {
@@ -109,21 +114,22 @@ struct PracticeSessionView: View {
         }
     }
 
-    private func progressText(for vm: PracticeSessionViewModel) -> String {
-        guard let sessionState = vm.sessionState else { return "" }
-
-        switch sessionState.phase {
-        case .initialPass:
-            let current = min(vm.currentIndex + 1, sessionState.cards.count)
-            return "Card \(current) / \(sessionState.cards.count)"
-        case .masteryLoop:
-            let count = sessionState.incorrectCardIndices.count
-            // If we're showing the result of the last card, count might be 0
-            let displayCount = max(1, count)
-            let current = min(vm.currentIndex + 1, displayCount)
-            return "Review: \(current) / \(displayCount)"
-        case .complete:
-            return "Complete"
+    @ViewBuilder
+    private func progressText(for vm: PracticeSessionViewModel) -> some View {
+        if let sessionState = vm.sessionState {
+            switch sessionState.phase {
+            case .initialPass:
+                let current = min(vm.currentIndex + 1, sessionState.cards.count)
+                Text("practice.progress.card \(current) \(sessionState.cards.count)")
+            case .masteryLoop:
+                let count = sessionState.incorrectCardIndices.count
+                // If we're showing the result of the last card, count might be 0
+                let displayCount = max(1, count)
+                let current = min(vm.currentIndex + 1, displayCount)
+                Text("practice.progress.review \(current) \(displayCount)")
+            case .complete:
+                Text("practice.progress.complete")
+            }
         }
     }
 

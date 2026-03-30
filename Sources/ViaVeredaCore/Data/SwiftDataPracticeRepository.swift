@@ -1,13 +1,8 @@
 import Foundation
 import SwiftData
 
+@ModelActor
 public actor SwiftDataPracticeRepository: PracticeRepository {
-    private let modelContext: ModelContext
-
-    public init(modelContainer: ModelContainer) {
-        self.modelContext = ModelContext(modelContainer)
-    }
-
     public func getRecord(for cardId: String) async throws -> PracticeRecord? {
         let descriptor = FetchDescriptor<PracticeRecordEntity>(
             predicate: #Predicate { $0.cardId == cardId }

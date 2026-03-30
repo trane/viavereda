@@ -19,7 +19,7 @@ import { readJSON } from './lib/file-utils.ts';
 import { ClaudeValidationClient } from './lib/claude-validation-client.ts';
 import { validateSentences } from './validate-sentences.ts';
 import { integrateSentences } from './integrate-sentences.ts';
-import type { IntermediateVerb } from './lib/types.ts';
+import type { IntermediateVerb, Issue } from './lib/types.ts';
 import type { StructuralIssue, QualityIssue } from './validate-sentences.ts';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -174,7 +174,7 @@ async function fixExistingWarnings() {
       const warnings = warningsByVerb.get(verbName) || [];
 
       // Convert warnings to Issue format
-      const issues = warnings.map(w => ({
+      const issues: Issue[] = warnings.map(w => ({
         type: 'sentence' as const,
         field: w.field,
         severity: w.severity,
@@ -228,7 +228,7 @@ async function fixExistingWarnings() {
 
         try {
           const issues = issuesMap.get(verbName) || [];
-          const updatedCount = await validationClient.regenerateSentencesToSourceFiles(verb, issues);
+          const updatedCount = await validationClient!.regenerateSentencesToSourceFiles(verb, issues);
           console.log(`    ✅ Fixed and wrote ${updatedCount} sentences to source files`);
           fixed++;
         } catch (individualError) {

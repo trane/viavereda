@@ -5,6 +5,7 @@ public protocol CardSelector: Sendable {
         allCards: [ConjugationCard],
         practiceRecords: [String: PracticeRecord],
         settings: UserSettings,
+        preset: Preset?,
         maxCards: Int
     ) -> [ConjugationCard]
 }
@@ -16,10 +17,21 @@ public struct DefaultCardSelector: CardSelector, Sendable {
         allCards: [ConjugationCard],
         practiceRecords: [String: PracticeRecord],
         settings: UserSettings,
+        preset: Preset?,
         maxCards: Int
     ) -> [ConjugationCard] {
-        // 1. Filter by CEFR level settings
-        let eligible = allCards.filter { settings.selectedCEFRLevels.contains($0.cefrLevel) }
+        // 1. Filter by preset (if provided)
+        var eligible = allCards
+
+        if let preset = preset {
+            // Filter by tenses
+            eligible = eligible.filter { preset.tenses.contains($0.tense) }
+
+            // Filter by verbs (if specified)
+            if let verbs = preset.verbs {
+                eligible = eligible.filter { verbs.contains($0.verbId) }
+            }
+        }
 
         // 2. Split into due cards and new cards
         var dueCards: [ConjugationCard] = []

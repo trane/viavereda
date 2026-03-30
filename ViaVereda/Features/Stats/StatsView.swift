@@ -130,34 +130,7 @@ struct TenseMasteryRow: View {
     }
 
     private var tenseName: String {
-        switch tense {
-        case .presente:
-            return "Presente"
-        case .preteritoPerfeito:
-            return "Pretérito Perfeito"
-        case .preteritoImperfeito:
-            return "Pretérito Imperfeito"
-        case .futuroDoPresente:
-            return "Futuro do Presente"
-        case .futuroDoPreterito:
-            return "Futuro do Pretérito"
-        case .presenteDoSubjuntivo:
-            return "Presente do Subjuntivo"
-        case .preteritoImperfeitoDoSubjuntivo:
-            return "Pretérito Imperfeito do Subjuntivo"
-        case .futuroDoSubjuntivo:
-            return "Futuro do Subjuntivo"
-        case .imperativo:
-            return "Imperativo"
-        case .gerundioParticipio:
-            return "Gerúndio e Particípio"
-        case .futuroComposto:
-            return "Futuro Composto"
-        case .preteritoPerfeitoComposto:
-            return "Pretérito Perfeito Composto"
-        case .maisQuePerfeitoComposto:
-            return "Mais Que Perfeito Composto"
-        }
+        tense.displayName
     }
 }
 

@@ -1,10 +1,18 @@
 import Foundation
 
 public struct UserSettings: Codable, Sendable {
-    public var selectedCEFRLevels: Set<CEFRLevel>
+    public var selectedPresetId: String?
+    public var cardsPerSession: Int
+    public var language: AppLanguage
 
-    public init(selectedCEFRLevels: Set<CEFRLevel> = Set(CEFRLevel.allCases)) {
-        self.selectedCEFRLevels = selectedCEFRLevels
+    public init(
+        selectedPresetId: String? = nil,
+        cardsPerSession: Int = 10,
+        language: AppLanguage = .portuguese
+    ) {
+        self.selectedPresetId = selectedPresetId
+        self.cardsPerSession = cardsPerSession
+        self.language = language
     }
 }
 

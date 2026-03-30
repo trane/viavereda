@@ -26,20 +26,64 @@ interface AnthropicResponse {
   };
 }
 
+export type ValidationProvider = 'anthropic' | 'local';
+
+export interface ValidationConfig {
+  provider: ValidationProvider;
+  anthropicApiKey?: string;
+  localUrl?: string;
+  localModel?: string;
+  debug?: boolean;
+  model?: ClaudeModel;
+}
+
 export class ClaudeValidationClient {
-  private apiKey: string;
+  private config: ValidationConfig;
   private model: string;
   private modelType: ClaudeModel;
   private debug: boolean;
 
-  constructor(apiKey: string, debug: boolean = false, model: ClaudeModel = 'opus') {
-    this.apiKey = apiKey;
-    this.debug = debug;
-    this.modelType = model;
-    this.model = this.getModelId(model);
+  constructor(config: string | ValidationConfig, debug: boolean = false, model: ClaudeModel = 'opus') {
+    if (typeof config === 'string') {
+      // Legacy mode: assume Anthropic
+      this.config = {
+        provider: 'anthropic',
+        anthropicApiKey: config,
+        debug,
+        model,
+      };
+    } else {
+      this.config = config;
+    }
+    
+    this.debug = this.config.debug ?? false;
+    this.modelType = this.config.model ?? 'opus';
+    this.model = this.getModelId(this.modelType);
+    
+    this.validateConfig();
 
     if (this.debug) {
-      console.log(`[DEBUG] ClaudeValidationClient initialized with model: ${model} (${this.model})`);
+      console.log(`[DEBUG] ClaudeValidationClient initialized with provider: ${this.config.provider}, model: ${this.modelType} (${this.model})`);
+    }
+  }
+
+  private validateConfig(): void {
+    if (this.config.provider === 'anthropic') {
+      if (!this.config.anthropicApiKey) {
+        throw new Error('ANTHROPIC_API_KEY required when using anthropic provider');
+      }
+    }
+    
+    if (this.config.provider === 'local') {
+      if (!this.config.localUrl) {
+        throw new Error('LOCAL_LLM_URL required for local provider');
+      }
+    }
+    
+    if (!['anthropic', 'local'].includes(this.config.provider)) {
+      throw new Error(
+        `Invalid provider: ${this.config.provider}. Must be 'anthropic' or 'local'`
+      );
     }
   }
 
@@ -179,7 +223,7 @@ export class ClaudeValidationClient {
     }
   }
 
-  private async callAPI(prompt: string, systemPrompt: string): Promise<string> {
+  private async callAPIAnthropic(prompt: string, systemPrompt: string): Promise<string> {
     if (this.debug) {
       console.log(`\n[DEBUG] Calling Claude API with model: ${this.model}`);
       console.log(`[DEBUG] Prompt length: ${prompt.length} chars`);
@@ -203,7 +247,7 @@ export class ClaudeValidationClient {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': this.apiKey,
+            'x-api-key': this.config.anthropicApiKey!,
             'anthropic-version': '2023-06-01',
           },
           body: JSON.stringify(requestBody),
@@ -257,6 +301,86 @@ export class ClaudeValidationClient {
     }
 
     throw new Error('Unreachable');
+  }
+
+  private async callAPILocal(prompt: string, systemPrompt: string): Promise<string> {
+    const messages: any[] = [];
+    
+    if (systemPrompt) {
+      messages.push({ role: 'system', content: systemPrompt });
+    }
+    messages.push({ role: 'user', content: prompt });
+
+    const url = `${this.config.localUrl}/v1/chat/completions`;
+    
+    const maxRetries = 3;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer dummy-key',
+          },
+          body: JSON.stringify({
+            messages,
+            temperature: 0.7,
+            max_tokens: 4096,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          
+          if (response.status === 429 && attempt < maxRetries) {
+            const delay = Math.pow(2, attempt) * 1000;
+            console.log(`  ⚠️  Rate limit (429): Retrying in ${delay}ms...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            continue;
+          }
+          
+          throw new Error(
+            `Local LLM error (${response.status}): ${errorText}\n` +
+            `URL: ${url}\nCheck that LM Studio is running`
+          );
+        }
+
+        const data = await response.json() as any;
+
+        if (!data.choices?.[0]?.message?.content) {
+          throw new Error(
+            'Local LLM returned invalid response format. ' +
+            'Expected: {choices: [{message: {content: "..."}}]}'
+          );
+        }
+
+        const responseText = data.choices[0].message.content;
+
+        if (this.debug) {
+          console.log(`[DEBUG] Local response length: ${responseText.length} chars`);
+          console.log(`[DEBUG] Token usage: ${data.usage?.prompt_tokens || 0} in, ${data.usage?.completion_tokens || 0} out`);
+        }
+
+        return responseText;
+      } catch (error) {
+        if (attempt === maxRetries) {
+          throw error;
+        }
+        const delay = Math.pow(2, attempt) * 1000;
+        console.log(`  ⚠️  Retry ${attempt + 1}/${maxRetries} after ${delay}ms`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+
+    throw new Error('Unreachable');
+  }
+
+  private async callAPI(prompt: string, systemPrompt: string): Promise<string> {
+    if (this.config.provider === 'anthropic') {
+      return this.callAPIAnthropic(prompt, systemPrompt);
+    } else {
+      return this.callAPILocal(prompt, systemPrompt);
+    }
   }
 
   async validateConjugations(verb: IntermediateVerb): Promise<Issue[]> {

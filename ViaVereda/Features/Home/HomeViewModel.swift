@@ -34,6 +34,7 @@ public final class HomeViewModel {
             let data = try Data(contentsOf: url)
             print("📦 Loaded app-data.json: \(data.count) bytes")
             let allCards = try CardLoader.loadConjugationCardsFromAppData(from: data)
+            let presets = try CardLoader.loadPresetsFromAppData(from: data)
             print("✅ Parsed \(allCards.count) cards from app-data.json")
             let practiceRecords = try await practiceRepository.getAllRecords()
             let settings = try await settingsRepository.getSettings()
@@ -41,13 +42,17 @@ public final class HomeViewModel {
 
             // Convert to dictionary
             let recordsDict = Dictionary(uniqueKeysWithValues: practiceRecords.map { ($0.cardId, $0) })
+            let selectedPreset = settings.selectedPresetId.flatMap { presetId in
+                presets.first { $0.id == presetId }
+            }
 
             // Calculate due count
             let sessionCards = cardSelector.selectCardsForSession(
                 allCards: allCards,
                 practiceRecords: recordsDict,
                 settings: settings,
-                maxCards: 10
+                preset: selectedPreset,
+                maxCards: settings.cardsPerSession
             )
             print("🎯 CardSelector returned \(sessionCards.count) session cards")
             self.dueCardCount = sessionCards.count
@@ -67,16 +72,21 @@ public final class HomeViewModel {
             }
             let data = try Data(contentsOf: url)
             let allCards = try CardLoader.loadConjugationCardsFromAppData(from: data)
+            let presets = try CardLoader.loadPresetsFromAppData(from: data)
             let practiceRecords = try await practiceRepository.getAllRecords()
             let settings = try await settingsRepository.getSettings()
 
             let recordsDict = Dictionary(uniqueKeysWithValues: practiceRecords.map { ($0.cardId, $0) })
+            let selectedPreset = settings.selectedPresetId.flatMap { presetId in
+                presets.first { $0.id == presetId }
+            }
 
             return cardSelector.selectCardsForSession(
                 allCards: allCards,
                 practiceRecords: recordsDict,
                 settings: settings,
-                maxCards: 10
+                preset: selectedPreset,
+                maxCards: settings.cardsPerSession
             )
         } catch {
             print("Error getting session cards: \(error)")

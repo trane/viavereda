@@ -1,42 +1,95 @@
 #!/usr/bin/env node
 /**
- * Opus Validate and Fix - Pipeline Step 6
+ * Validate and Fix Sentences - Pipeline Step 6
  *
  * This script:
  * 1. Finds verbs with structural validation errors
- * 2. Validates those verbs with Claude Opus for quality
+ * 2. Validates those verbs with LLM for quality (cloud or local)
  * 3. Automatically fixes issues and writes back to source files
  * 4. Does NOT retry multiple times (fail fast for manual review)
  *
  * Usage:
- *   node opus-validate-and-fix.ts              # Fix verbs with structural errors
- *   node opus-validate-and-fix.ts --all        # Validate ALL verbs (expensive!)
+ *   node validate-and-fix.ts                   # Fix with cloud provider (default)
+ *   node validate-and-fix.ts --local           # Fix with local LLM (LM Studio)
+ *   node validate-and-fix.ts --all             # Validate ALL verbs (expensive!)
+ *   node validate-and-fix.ts --local --all     # All verbs with local LLM
+ *
+ * Environment Variables:
+ *   ANTHROPIC_API_KEY - Required for cloud provider (uses Claude Opus)
+ *   LOCAL_LLM_URL     - Local LLM endpoint (default: http://localhost:1234)
+ *   LOCAL_LLM_MODEL   - Model name for logging (default: Qwen3-32B)
+ *   DEBUG             - Enable debug logging (true/false)
  *
  * Returns exit code 0 if all fixed, 1 if some still have issues
  */
+import { parseArgs } from 'node:util';
 import { readJSON } from './lib/file-utils.ts';
 import { ClaudeValidationClient } from './lib/claude-validation-client.ts';
 import { validateSentences } from './validate-sentences.ts';
 import type { IntermediateVerb } from './lib/types.ts';
 
-async function opusValidateAndFix() {
-  console.log('🔍 Opus Validation & Fix\n');
+interface ValidationOptions {
+  useLocal?: boolean;
+  validateAll?: boolean;
+}
 
-  // Check for API key
-  const anthropicKey = process.env.ANTHROPIC_API_KEY;
-  if (!anthropicKey) {
-    throw new Error('ANTHROPIC_API_KEY not set in environment');
+async function opusValidateAndFix(options?: ValidationOptions) {
+  console.log('🔍 Validation & Fix\n');
+
+  // Parse CLI arguments or use provided options
+  let useLocal: boolean;
+  let validateAll: boolean;
+
+  if (options) {
+    useLocal = options.useLocal ?? false;
+    validateAll = options.validateAll ?? false;
+  } else {
+    const { values } = parseArgs({
+      options: {
+        local: { type: 'boolean', default: false },
+        all: { type: 'boolean', default: false },
+      },
+      strict: true,
+      allowPositionals: false,
+    });
+
+    useLocal = values.local ?? false;
+    validateAll = values.all ?? false;
   }
 
+  // Determine provider
+  const provider = useLocal ? 'local' : 'anthropic';
+  console.log(`🤖 Provider: ${provider === 'local' ? 'LM Studio (local)' : 'Claude (cloud)'}\n`);
+
+  // Get config based on provider
   const debug = process.env.DEBUG === 'true';
-  const validationClient = new ClaudeValidationClient(anthropicKey, debug);
+  let validationClient: ClaudeValidationClient;
+
+  if (provider === 'anthropic') {
+    const anthropicKey = process.env.ANTHROPIC_API_KEY;
+    if (!anthropicKey) {
+      throw new Error('ANTHROPIC_API_KEY not set in environment');
+    }
+    validationClient = new ClaudeValidationClient(anthropicKey, debug);
+  } else {
+    const localUrl = process.env.LOCAL_LLM_URL || 'http://localhost:1234';
+    const localModel = process.env.LOCAL_LLM_MODEL || 'Qwen3-32B';
+    
+    console.log(`📡 Local LLM URL: ${localUrl}`);
+    console.log(`🧠 Model: ${localModel}\n`);
+    
+    validationClient = new ClaudeValidationClient({
+      provider: 'local',
+      localUrl,
+      localModel,
+      debug,
+      model: 'opus', // Use 'opus' as default quality level
+    });
+  }
 
   // Load intermediate verbs
   const data = readJSON<{ verbs: IntermediateVerb[] }>('../Data/intermediate/intermediate-verbs-complete.json');
   console.log(`📖 Loaded ${data.verbs.length} verbs\n`);
-
-  // Parse command line arguments
-  const validateAll = process.argv.includes('--all');
 
   // Run structural validation to find verbs with errors
   console.log('🔎 Running structural validation...');

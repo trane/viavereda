@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import ViaVeredaCore
 
 @main
 struct ViaVeredaApp: App {
@@ -17,6 +18,7 @@ struct ViaVeredaApp: App {
         WindowGroup {
             ContentView()
                 .environment(dependencies)
+                .environment(\.locale, Locale(identifier: dependencies.currentLanguage.rawValue))
                 .theme(BrazilianTheme())
                 .task {
                     await dependencies.loadData()

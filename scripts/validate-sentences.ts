@@ -318,8 +318,18 @@ export function validateCoverage(verbs: IntermediateVerb[]): CoverageReport {
     sentencesPerVerbDistribution: {},
   };
 
-  // Initialize tense coverage
-  for (const tense of REQUIRED_TENSES) {
+  // Collect all tenses that exist in the data (discover dynamically)
+  const allTensesInData = new Set<string>();
+  for (const verb of verbs) {
+    if (verb.sentenceTemplates) {
+      for (const tense of Object.keys(verb.sentenceTemplates)) {
+        allTensesInData.add(tense);
+      }
+    }
+  }
+
+  // Initialize tense coverage for all discovered tenses
+  for (const tense of allTensesInData) {
     report.tenseCoverage[tense] = 0;
   }
 
@@ -346,9 +356,9 @@ export function validateCoverage(verbs: IntermediateVerb[]): CoverageReport {
       report.sentencesPerVerbDistribution[sentenceCount] =
         (report.sentencesPerVerbDistribution[sentenceCount] || 0) + 1;
 
-      // Track tense coverage
-      for (const tense of REQUIRED_TENSES) {
-        if (verb.sentenceTemplates[tense]) {
+      // Track tense coverage for ALL tenses present
+      for (const tense of Object.keys(verb.sentenceTemplates)) {
+        if (report.tenseCoverage[tense] !== undefined) {
           report.tenseCoverage[tense]++;
         }
       }
@@ -524,11 +534,34 @@ function formatReport(report: ValidationReport): string {
   output += '📈 COVERAGE ANALYSIS\n';
   output += '─────────────────────────────────────────────────────────────\n';
   output += '\n  TENSE COVERAGE:\n';
-  for (const [tense, count] of Object.entries(report.coverage.tenseCoverage)) {
-    const percentage = report.coverage.verbsWithSentences > 0
-      ? ((count / report.coverage.verbsWithSentences) * 100).toFixed(1)
-      : '0.0';
-    output += `    ${tense.padEnd(35)} ${count.toString().padStart(4)} (${percentage}%)\n`;
+  
+  // Group tenses by category for better readability
+  const simpleTenses = REQUIRED_TENSES;
+  const allTenses = Object.keys(report.coverage.tenseCoverage).sort();
+  const compoundTenses = allTenses.filter(t => !simpleTenses.includes(t));
+  
+  // Show simple tenses first
+  output += '    Simple Tenses:\n';
+  for (const tense of simpleTenses) {
+    if (report.coverage.tenseCoverage[tense] !== undefined) {
+      const count = report.coverage.tenseCoverage[tense];
+      const percentage = report.coverage.verbsWithSentences > 0
+        ? ((count / report.coverage.verbsWithSentences) * 100).toFixed(1)
+        : '0.0';
+      output += `      ${tense.padEnd(37)} ${count.toString().padStart(4)} (${percentage}%)\n`;
+    }
+  }
+  
+  // Show compound/continuous tenses if they exist
+  if (compoundTenses.length > 0) {
+    output += '\n    Compound & Continuous Tenses:\n';
+    for (const tense of compoundTenses) {
+      const count = report.coverage.tenseCoverage[tense];
+      const percentage = report.coverage.verbsWithSentences > 0
+        ? ((count / report.coverage.verbsWithSentences) * 100).toFixed(1)
+        : '0.0';
+      output += `      ${tense.padEnd(37)} ${count.toString().padStart(4)} (${percentage}%)\n`;
+    }
   }
 
   output += '\n  CEFR LEVEL DISTRIBUTION:\n';

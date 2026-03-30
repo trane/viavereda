@@ -96,7 +96,7 @@ describe('Dataset Types', () => {
       },
       vocabLevel: 'A1'
     };
-    assert.strictEqual(sentence.slots.subject.ms, 'Ele');
+    assert.strictEqual(sentence.slots?.subject.ms, 'Ele');
   });
 
   it('should validate form with CEFR level', () => {

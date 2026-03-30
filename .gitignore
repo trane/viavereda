@@ -28,3 +28,8 @@ Packages/ViaVeredaCore/Sources/app-data.json
 # IDE
 *.xcworkspace
 !*.xcworkspace/contents.xcworkspacedata
+
+# Screenshots
+#screenshots/
+
+

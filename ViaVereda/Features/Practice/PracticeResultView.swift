@@ -29,7 +29,7 @@ struct PracticeResultView: View {
             // Show correct answer if wrong
             if !isCorrect {
                 VStack(spacing: 8) {
-                    Text("Your answer")
+                    Text("result.your.answer")
                         .font(.subheadline)
                         .foregroundStyle(theme.secondaryText)
                     Text(userAnswer)
@@ -37,7 +37,7 @@ struct PracticeResultView: View {
                         .strikethrough()
                         .foregroundStyle(theme.error)
 
-                    Text("Correct answer")
+                    Text("result.correct.answer")
                         .font(.subheadline)
                         .foregroundStyle(theme.secondaryText)
                         .padding(.top, 8)
@@ -56,7 +56,7 @@ struct PracticeResultView: View {
             Button {
                 onContinue()
             } label: {
-                Text("Continue")
+                Text("result.continue")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)

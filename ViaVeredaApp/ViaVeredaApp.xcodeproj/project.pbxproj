@@ -30,6 +30,7 @@
 		DDD269942EF6023F00B00927 /* ViaVeredaCore in Frameworks */ = {isa = PBXBuildFile; productRef = DDD269932EF6023F00B00927 /* ViaVeredaCore */; };
 		DDD2699D2EF6019500B00927 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2699E2EF6019500B00927 /* StatsView.swift */; };
 		DDD2699F2EF6019500B00927 /* StatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD269A02EF6019500B00927 /* StatsViewModel.swift */; };
+		DDDD98632F0333B2006C7833 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DDDD98622F0333B2006C7833 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +76,7 @@
 		DDD269822EF6018400B00927 /* ViaVeredaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViaVeredaApp.swift; sourceTree = "<group>"; };
 		DDD2699E2EF6019500B00927 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		DDD269A02EF6019500B00927 /* StatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewModel.swift; sourceTree = "<group>"; };
+		DDDD98622F0333B2006C7833 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DDE0917D2C1C8F7FB08D32C6 /* BaseUITest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BaseUITest.swift; sourceTree = "<group>"; };
 		FEC59C81DBB197D768A9E555 /* SettingsViewUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsViewUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -120,6 +122,7 @@
 		DDD269372EF5FFD600B00927 = {
 			isa = PBXGroup;
 			children = (
+				DDDD98622F0333B2006C7833 /* Assets.xcassets */,
 				DDD269832EF6018400B00927 /* ViaVereda */,
 				DDD269412EF5FFD600B00927 /* Products */,
 				1BF86D6979500D86C2B68B09 /* ViaVeredaAppUITests */,
@@ -352,7 +355,7 @@
 			mainGroup = DDD269372EF5FFD600B00927;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference "../../viavereda" */,
+				DDD269922EF6023F00B00927 /* XCLocalSwiftPackageReference ".." */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DDD269412EF5FFD600B00927 /* Products */;
@@ -372,6 +375,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4BA50DF9E1AE40A4AE2057C4 /* app-data.json in Resources */,
+				DDDD98632F0333B2006C7833 /* Assets.xcassets in Resources */,
 				DDD269902EF6018400B00927 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

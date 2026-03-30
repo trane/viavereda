@@ -20,6 +20,9 @@ public final class AppDependencies {
     public let progressTracker: ProgressTracker
     public let statsCalculator: StatsCalculator
 
+    // State
+    public private(set) var currentLanguage: AppLanguage = .portuguese
+
 
     public init() throws {
         // Initialize SwiftData
@@ -40,7 +43,8 @@ public final class AppDependencies {
         // Initialize repositories
         self.practiceRepository = SwiftDataPracticeRepository(modelContainer: modelContainer)
         self.statsRepository = SwiftDataStatsRepository(modelContainer: modelContainer)
-        self.settingsRepository = SwiftDataSettingsRepository(modelContainer: modelContainer)
+        let settingsRepository = SwiftDataSettingsRepository(modelContainer: modelContainer)
+        self.settingsRepository = settingsRepository
 
         // Initialize services
         self.cardPresenter = DefaultCardPresenter()
@@ -51,6 +55,19 @@ public final class AppDependencies {
             cardPresenter: cardPresenter,
             progressTracker: progressTracker
         )
+
+        // Load initial language
+        // Note: Since this is an init, we can't easily await here if we want to be synchronous.
+        // But we can trigger a task to load it.
+        Task {
+            if let settings = try? await settingsRepository.getSettings() {
+                self.currentLanguage = settings.language
+            }
+        }
+    }
+
+    public func updateLanguage(_ language: AppLanguage) {
+        self.currentLanguage = language
     }
 
     // Factory methods for ViewModels
@@ -82,7 +99,8 @@ public final class AppDependencies {
 
     public func makeSettingsViewModel() -> SettingsViewModel {
         SettingsViewModel(
-            settingsRepository: settingsRepository
+            settingsRepository: settingsRepository,
+            appDependencies: self
         )
     }
 

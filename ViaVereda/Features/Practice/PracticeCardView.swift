@@ -14,7 +14,7 @@ struct PracticeCardView: View {
     var body: some View {
         VStack(spacing: 24) {
             // Tense indicator
-            Text(card.tense.rawValue.capitalized)
+            Text(LocalizedStringKey("tense." + card.tense.rawValue))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(theme.secondaryText)
                 .padding(.horizontal, 12)
@@ -45,12 +45,14 @@ struct PracticeCardView: View {
     private var questionTextWithBlank: String {
         // Replace ____ with (subject) ____
         let template = card.sentenceTemplate
-        return template.replacingOccurrences(of: "____", with: "(\(subjectVariant)) ____")
+        // if the sentence begins with ____, then capitalize the subjectVariant
+        let capitalizedSubjectVariant = card.sentenceTemplate.hasPrefix("____") ? "\(subjectVariant.capitalized)" : subjectVariant
+        return template.replacingOccurrences(of: "____", with: "\(capitalizedSubjectVariant) ____")
     }
 
     private var typingInput: some View {
         VStack(spacing: 16) {
-            TextField("Type your answer", text: $userAnswer)
+            TextField("answer.placeholder", text: $userAnswer)
                 .textFieldStyle(.roundedBorder)
                 .font(.title3)
                 .multilineTextAlignment(.center)
@@ -67,7 +69,7 @@ struct PracticeCardView: View {
             Button {
                 onAnswer(userAnswer)
             } label: {
-                Text("Check")
+                Text("answer.submit")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)

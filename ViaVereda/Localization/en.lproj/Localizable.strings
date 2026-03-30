@@ -6,21 +6,50 @@
 /* Practice */
 "answer.placeholder" = "Type your answer";
 "answer.submit" = "Check";
+"practice.quit.title" = "Progress won't be saved if you quit now";
+"practice.quit.confirm" = "Quit";
+"practice.quit.cancel" = "Continue Practicing";
+"practice.progress.card %lld %lld" = "Card %lld / %lld";
+"practice.progress.review %lld %lld" = "Review: %lld / %lld";
+"practice.progress.complete" = "Complete";
 
 /* Result */
-"result.your.answer" = "Your answer:";
-"result.correct.answer" = "Correct answer:";
+"result.your.answer" = "Your answer";
+"result.correct.answer" = "Correct answer";
 "result.continue" = "Continue";
 
 /* Session Complete */
-"session.complete" = "Session complete!";
+"session.complete" = "Session Complete!";
 "session.score %lld %lld" = "%lld of %lld correct";
 "session.finish" = "Finish";
+"session.stats.mastered" = "Cards Mastered";
+"session.stats.accuracy" = "Initial Pass Accuracy";
+"session.stats.reviewed" = "Cards Reviewed";
+"session.practice.more" = "Practice More";
+"session.done" = "Done";
 
 /* Settings */
 "settings.title" = "Settings";
+"settings.language" = "Language";
 "settings.levels" = "CEFR Levels";
+"settings.session" = "Session";
+"settings.cards.per.session" = "Cards per session";
 "settings.tenses" = "Verb Tenses";
 "settings.input.mode" = "Input Mode";
 "settings.prefer.typing" = "Prefer typing";
 "settings.input.mode.description" = "When enabled, you'll type answers instead of choosing from options.";
+
+/* Tenses */
+"tense.presente" = "Present";
+"tense.preterito-perfeito" = "Past Perfect";
+"tense.preterito-imperfeito" = "Past Imperfect";
+"tense.futuro-do-presente" = "Future";
+"tense.futuro-do-preterito" = "Conditional";
+"tense.presente-do-subjuntivo" = "Present Subjunctive";
+"tense.preterito-imperfeito-do-subjuntivo" = "Past Imperfect Subjunctive";
+"tense.futuro-do-subjuntivo" = "Future Subjunctive";
+"tense.imperativo" = "Imperative";
+"tense.gerundio-participio" = "Gerund/Participle";
+"tense.futuro-composto" = "Future Compound";
+"tense.preterito-perfeito-composto" = "Past Perfect Compound";
+"tense.mais-que-perfeito-composto" = "Pluperfect Compound";

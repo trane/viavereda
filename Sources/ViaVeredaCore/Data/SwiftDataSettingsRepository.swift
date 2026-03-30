@@ -1,13 +1,8 @@
 import Foundation
 import SwiftData
 
+@ModelActor
 public actor SwiftDataSettingsRepository: SettingsRepository {
-    private let modelContext: ModelContext
-
-    public init(modelContainer: ModelContainer) {
-        self.modelContext = ModelContext(modelContainer)
-    }
-
     public func getSettings() async throws -> UserSettings {
         let descriptor = FetchDescriptor<UserSettingsEntity>(
             predicate: #Predicate { $0.id == "singleton" }

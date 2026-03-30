@@ -9,15 +9,20 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "build:copilot": "node build-copilot-instructions.ts && git add ../.github/copilot-instructions.md"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"
   },
   "lint-staged": {
-    "*": "oxfmt --no-error-on-unmatched-pattern"
+    "*": "oxfmt --no-error-on-unmatched-pattern",
+    "**/CLAUDE.md": "npm run build:copilot"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@google-cloud/vertexai": "^1.10.0",
+    "google-auth-library": "^10.5.0"
+  },
   "devDependencies": {
     "@types/node": "^25.0.0",
     "@typescript/native-preview": "7.0.0-dev.20251217.1",

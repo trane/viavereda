@@ -9,12 +9,14 @@ This project uses **Node.js v24.11.0** which has **native TypeScript support**. 
 ### DO ✓
 
 - **Run TypeScript files directly:**
+
   ```bash
   node run-pipeline.ts
   node validate-source.ts
   ```
 
 - **Use existing npm scripts from package.json:**
+
   ```bash
   npm test
   npm run typecheck
@@ -85,6 +87,7 @@ cd scripts && node run-pipeline.ts
 ```
 
 This runs the complete end-to-end pipeline:
+
 1. Bootstrap (download/cache external data)
 2. Dataset processing (validate, generate, compute CEFR)
 3. Sentence generation and validation
@@ -154,3 +157,5 @@ data/
 └── intermediate/           ← Intermediate processing files
     └── intermediate-verbs-complete.json
 ```
+
+<- Add non-null assertion for Test change -->

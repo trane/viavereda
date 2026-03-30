@@ -38,6 +38,16 @@ viavereda/
 
 ---
 
+## GitHub Copilot Integration
+
+**For Copilot users:** This project includes a `.github/copilot-instructions.md` file that's automatically generated from all CLAUDE.md files in the repository.
+
+- **When updating guidelines:** Edit the relevant CLAUDE.md file(s)
+- **Automatic sync:** The pre-commit hook regenerates copilot-instructions.md
+- **Manual regeneration:** Run `cd scripts && node build-copilot-instructions.ts`
+
+---
+
 ## iOS Development Configuration
 
 ### xClaude Plugin Integration
