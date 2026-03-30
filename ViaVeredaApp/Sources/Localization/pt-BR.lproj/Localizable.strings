@@ -1,0 +1,169 @@
+/* Home */
+"cards.due" = "cartões pendentes";
+"streak.days" = "dias seguidos";
+"mastery.percentage" = "dominado";
+"practice.button.start" = "Praticar";
+
+/* Practice */
+"answer.placeholder" = "Digite sua resposta";
+"answer.submit" = "Verificar";
+"practice.quit.title" = "O progresso não será salvo se você sair agora";
+"practice.quit.confirm" = "Sair";
+"practice.quit.cancel" = "Continuar praticando";
+"practice.progress.card %lld %lld" = "Cartão %lld / %lld";
+"practice.progress.review %lld %lld" = "Revisão: %lld / %lld";
+"practice.progress.complete" = "Completo";
+
+/* Result */
+"result.your.answer" = "Sua resposta";
+"result.correct.answer" = "Resposta correta";
+"result.continue" = "Continuar";
+"result.report.problem" = "Reportar um problema";
+
+/* Tense Explanation */
+"tense.explanation.title" = "Guia de Tempo Verbal";
+"tense.explanation.common.mistakes.title" = "Erros Comuns";
+"tense.explanation.examples.title" = "Exemplos";
+"tense.explanation.close" = "Fechar";
+
+/* Translation Reveal */
+"translation.tap.to.reveal" = "Toque para ver tradução";
+
+/* Session Complete */
+"session.complete" = "Sessão Completa!";
+"session.score %lld %lld" = "%lld de %lld corretas";
+"session.finish" = "Finalizar";
+"session.stats.mastered" = "Cartões Dominados";
+"session.stats.accuracy" = "Precisão Inicial";
+"session.stats.reviewed" = "Cartões Revisados";
+"session.practice.more" = "Praticar Mais";
+"session.done" = "Concluído";
+
+/* Settings */
+"settings.title" = "Configurações";
+"settings.language" = "Idioma";
+"settings.levels" = "Níveis CEFR";
+"settings.session" = "Sessão";
+"settings.cards.per.session" = "Cartões por sessão";
+"settings.tenses" = "Tempos Verbais";
+"settings.input.mode" = "Modo de Entrada";
+"settings.prefer.typing" = "Preferir digitação";
+"settings.input.mode.description" = "Quando ativado, você digitará as respostas em vez de escolher entre opções.";
+
+/* Tenses */
+"tense.presente" = "Presente";
+"tense.preterito-perfeito" = "Pretérito Perfeito";
+"tense.preterito-imperfeito" = "Pretérito Imperfeito";
+"tense.futuro-do-presente" = "Futuro do Presente";
+"tense.futuro-do-preterito" = "Futuro do Pretérito";
+"tense.presente-do-subjuntivo" = "Presente do Subjuntivo";
+"tense.preterito-imperfeito-do-subjuntivo" = "Pretérito Imperfeito do Subjuntivo";
+"tense.futuro-do-subjuntivo" = "Futuro do Subjuntivo";
+"tense.gerundio-participio" = "Gerúndio/Particípio";
+"tense.imperativo" = "Imperativo";
+"tense.imperativo-afirmativo" = "Imperativo Afirmativo";
+"tense.imperativo-negativo" = "Imperativo Negativo";
+"tense.presente-continuo" = "Presente Contínuo";
+"tense.passado-continuo" = "Passado Contínuo";
+"tense.futuro-continuo" = "Futuro Contínuo";
+"tense.presente-continuo-do-subjuntivo" = "Presente Contínuo do Subjuntivo";
+"tense.passado-continuo-do-subjuntivo" = "Passado Contínuo do Subjuntivo";
+"tense.futuro-continuo-do-subjuntivo" = "Futuro Contínuo do Subjuntivo";
+"tense.futuro-composto" = "Futuro Composto";
+"tense.preterito-perfeito-composto" = "Pretérito Perfeito Composto";
+"tense.mais-que-perfeito-composto" = "Mais-que-perfeito Composto";
+"tense.futuro-do-presente-composto" = "Futuro do Presente Composto";
+"tense.futuro-do-preterito-composto" = "Futuro do Pretérito Composto";
+"tense.preterito-perfeito-do-subjuntivo" = "Pretérito Perfeito do Subjuntivo";
+"tense.preterito-mais-que-perfeito-do-subjuntivo" = "Pretérito Mais-que-perfeito do Subjuntivo";
+"tense.futuro-composto-do-subjuntivo" = "Futuro Composto do Subjuntivo";
+"tense.infinitivo-pessoal" = "Infinitivo Pessoal";
+"tense.infinitivo-pessoal-composto" = "Infinitivo Pessoal Composto";
+
+/* Tense Hints */
+"tense.hint.presente" = "Ação que acontece agora ou habitualmente";
+"tense.hint.preterito-perfeito" = "Ação concluída no passado";
+"tense.hint.preterito-imperfeito" = "Ação habitual ou contínua no passado";
+"tense.hint.futuro-do-presente" = "Ação que acontecerá no futuro";
+"tense.hint.futuro-do-preterito" = "Ação que aconteceria sob certa condição";
+"tense.hint.presente-do-subjuntivo" = "Desejo, dúvida ou sentimento no presente";
+"tense.hint.preterito-imperfeito-do-subjuntivo" = "Condição hipotética ou desejo no passado";
+"tense.hint.futuro-do-subjuntivo" = "Possibilidade futura eventual";
+"tense.hint.gerundio-participio" = "Ação em curso ou estado resultante";
+"tense.hint.imperativo" = "Ordem, pedido ou conselho";
+"tense.hint.imperativo-afirmativo" = "Ordem ou pedido afirmativo";
+"tense.hint.imperativo-negativo" = "Ordem negativa ou proibição";
+"tense.hint.presente-continuo" = "Ação que está acontecendo neste momento";
+"tense.hint.passado-continuo" = "Ação que estava acontecendo no passado";
+"tense.hint.futuro-continuo" = "Ação que estará acontecendo no futuro";
+"tense.hint.presente-continuo-do-subjuntivo" = "Dúvida sobre ação em curso";
+"tense.hint.passado-continuo-do-subjuntivo" = "Dúvida sobre ação que estava em curso";
+"tense.hint.futuro-continuo-do-subjuntivo" = "Possibilidade de estar acontecendo";
+"tense.hint.futuro-composto" = "Ação que terá sido concluída";
+"tense.hint.preterito-perfeito-composto" = "Ação repetida no passado recente";
+"tense.hint.mais-que-perfeito-composto" = "Ação anterior a outra no passado";
+"tense.hint.futuro-do-presente-composto" = "Ação futura anterior a outra";
+"tense.hint.futuro-do-preterito-composto" = "Ação que teria acontecido";
+"tense.hint.preterito-perfeito-do-subjuntivo" = "Sentimento sobre ação passada";
+"tense.hint.preterito-mais-que-perfeito-do-subjuntivo" = "Hipótese sobre ação anterior";
+"tense.hint.futuro-composto-do-subjuntivo" = "Ação futura anterior a outra (eventual)";
+"tense.hint.infinitivo-pessoal" = "Ação com sujeito definido";
+"tense.hint.infinitivo-pessoal-composto" = "Ação passada com sujeito definido";
+
+/* Common Mistakes */
+"tense.mistake.presente.1" = "Confundir presente simples com presente contínuo (estar + gerúndio)";
+"tense.mistake.presente.2" = "Esquecer radicais irregulares como 'eu sei' ou 'eu vou'";
+"tense.mistake.preterito-perfeito.1" = "Confundir pretérito perfeito com pretérito imperfeito";
+"tense.mistake.preterito-perfeito.2" = "Formas irregulares: 'fiz', 'fui', 'disse', 'tive'";
+"tense.mistake.preterito-imperfeito.1" = "Usar imperfeito quando perfeito é necessário para ações concluídas";
+"tense.mistake.preterito-imperfeito.2" = "Esquecer que verbos -er/-ir usam terminações -ia, não -ava";
+"tense.mistake.futuro-do-presente.1" = "Usar 'ir + infinitivo' no lugar (mais comum na fala)";
+"tense.mistake.futuro-do-presente.2" = "Confundir com terminações do futuro do pretérito";
+"tense.mistake.futuro-do-preterito.1" = "Confundir condicional com tempo futuro";
+"tense.mistake.futuro-do-preterito.2" = "Esquecer de usar com orações 'se' para hipóteses";
+"tense.mistake.presente-do-subjuntivo.1" = "Usar indicativo ao invés após 'espero que', 'duvido que'";
+"tense.mistake.presente-do-subjuntivo.2" = "Radicais irregulares: 'seja', 'esteja', 'tenha', 'vá'";
+"tense.mistake.preterito-imperfeito-do-subjuntivo.1" = "Esquecer terminações -sse para todos os grupos de conjugação";
+"tense.mistake.preterito-imperfeito-do-subjuntivo.2" = "Não combinar com condicional em orações 'se'";
+"tense.mistake.futuro-do-subjuntivo.1" = "Confundir com infinitivo (ambos parecem similares para verbos regulares)";
+"tense.mistake.futuro-do-subjuntivo.2" = "Usar presente do subjuntivo ao invés após 'quando', 'se'";
+"tense.mistake.gerundio-participio.1" = "Particípios duplos: 'imprimido/impresso', 'aceitado/aceito'";
+"tense.mistake.gerundio-participio.2" = "Usar gerúndio demais comparado a construções com infinitivo";
+"tense.mistake.imperativo.1" = "Misturar formas de tu e você nos comandos";
+"tense.mistake.imperativo.2" = "Usar indicativo ao invés de subjuntivo para comandos negativos";
+"tense.mistake.imperativo-afirmativo.1" = "Confundir formas tu/você: 'fala' (tu) vs 'fale' (você)";
+"tense.mistake.imperativo-afirmativo.2" = "Esquecer posição do pronome após comandos afirmativos";
+"tense.mistake.imperativo-negativo.1" = "Usar formas do indicativo ao invés do subjuntivo";
+"tense.mistake.imperativo-negativo.2" = "Esquecer que 'não' requer forma verbal diferente do afirmativo";
+"tense.mistake.presente-continuo.1" = "Usar demais como no inglês (português usa mais o presente simples)";
+"tense.mistake.presente-continuo.2" = "Formas incorretas de gerúndio: 'fazendo', 'indo', 'vindo'";
+"tense.mistake.passado-continuo.1" = "Usar 'estava' com formas verbais erradas";
+"tense.mistake.passado-continuo.2" = "Confundir com pretérito imperfeito simples";
+"tense.mistake.futuro-continuo.1" = "Tempo raro - frequentemente substituído por 'vou estar + gerúndio'";
+"tense.mistake.futuro-continuo.2" = "Esquecer conjugação de 'estarei'";
+"tense.mistake.presente-continuo-do-subjuntivo.1" = "Usar indicativo 'está' ao invés de 'esteja'";
+"tense.mistake.presente-continuo-do-subjuntivo.2" = "Esquecer palavras-gatilho que exigem subjuntivo";
+"tense.mistake.passado-continuo-do-subjuntivo.1" = "Misturar 'estava' (indicativo) com 'estivesse' (subjuntivo)";
+"tense.mistake.passado-continuo-do-subjuntivo.2" = "Uso incorreto em orações condicionais";
+"tense.mistake.futuro-continuo-do-subjuntivo.1" = "Muito raro - frequentemente confundido com futuro do subjuntivo";
+"tense.mistake.futuro-continuo-do-subjuntivo.2" = "Usar 'quando estiver' ao invés de 'quando estiver + gerúndio'";
+"tense.mistake.futuro-composto.1" = "Usar auxiliar errado: 'terei' não 'teria'";
+"tense.mistake.futuro-composto.2" = "Confundir com futuro do pretérito composto";
+"tense.mistake.preterito-perfeito-composto.1" = "Usar 'ter' ao invés de 'haver' em contextos de português europeu";
+"tense.mistake.preterito-perfeito-composto.2" = "Confundir com pretérito perfeito simples (significado diferente)";
+"tense.mistake.mais-que-perfeito-composto.1" = "Esquecer estrutura 'tinha' + particípio passado";
+"tense.mistake.mais-que-perfeito-composto.2" = "Usar mais-que-perfeito simples (-ara/-era/-ira) que é raro";
+"tense.mistake.futuro-do-presente-composto.1" = "Tempo raro - confundir com futuro composto";
+"tense.mistake.futuro-do-presente-composto.2" = "Conjugação errada do auxiliar";
+"tense.mistake.futuro-do-preterito-composto.1" = "Esquecer ambas as partes: 'teria' + particípio passado";
+"tense.mistake.futuro-do-preterito-composto.2" = "Usar na oração errada de frases condicionais";
+"tense.mistake.preterito-perfeito-do-subjuntivo.1" = "Usar 'tinha' ao invés de 'tenha' após gatilhos de subjuntivo";
+"tense.mistake.preterito-perfeito-do-subjuntivo.2" = "Confundir com passado composto do indicativo";
+"tense.mistake.preterito-mais-que-perfeito-do-subjuntivo.1" = "Misturar 'tinha' (indicativo) com 'tivesse' (subjuntivo)";
+"tense.mistake.preterito-mais-que-perfeito-do-subjuntivo.2" = "Essencial para condições contrárias ao fato no passado";
+"tense.mistake.futuro-composto-do-subjuntivo.1" = "Muito raro - frequentemente substituído por construções mais simples";
+"tense.mistake.futuro-composto-do-subjuntivo.2" = "Confundir 'tiver' com 'tivesse'";
+"tense.mistake.infinitivo-pessoal.1" = "Único do português - não existe em espanhol ou inglês";
+"tense.mistake.infinitivo-pessoal.2" = "Usar infinitivo impessoal quando clareza de sujeito é necessária";
+"tense.mistake.infinitivo-pessoal-composto.1" = "Esquecer 'ter' + particípio passado com terminações pessoais";
+"tense.mistake.infinitivo-pessoal-composto.2" = "Tempo raro - frequentemente simplificado na fala";

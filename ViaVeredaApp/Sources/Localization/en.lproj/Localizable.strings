@@ -1,0 +1,169 @@
+/* Home */
+"cards.due" = "cards due";
+"streak.days" = "day streak";
+"mastery.percentage" = "mastered";
+"practice.button.start" = "Practice";
+
+/* Practice */
+"answer.placeholder" = "Type your answer";
+"answer.submit" = "Check";
+"practice.quit.title" = "Progress won't be saved if you quit now";
+"practice.quit.confirm" = "Quit";
+"practice.quit.cancel" = "Continue Practicing";
+"practice.progress.card %lld %lld" = "Card %lld / %lld";
+"practice.progress.review %lld %lld" = "Review: %lld / %lld";
+"practice.progress.complete" = "Complete";
+
+/* Result */
+"result.your.answer" = "Your answer";
+"result.correct.answer" = "Correct answer";
+"result.continue" = "Continue";
+"result.report.problem" = "Report a problem";
+
+/* Tense Explanation */
+"tense.explanation.title" = "Tense Guide";
+"tense.explanation.common.mistakes.title" = "Common Mistakes";
+"tense.explanation.examples.title" = "Examples";
+"tense.explanation.close" = "Close";
+
+/* Translation Reveal */
+"translation.tap.to.reveal" = "Tap to see translation";
+
+/* Session Complete */
+"session.complete" = "Session Complete!";
+"session.score %lld %lld" = "%lld of %lld correct";
+"session.finish" = "Finish";
+"session.stats.mastered" = "Cards Mastered";
+"session.stats.accuracy" = "Initial Pass Accuracy";
+"session.stats.reviewed" = "Cards Reviewed";
+"session.practice.more" = "Practice More";
+"session.done" = "Done";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.language" = "Language";
+"settings.levels" = "CEFR Levels";
+"settings.session" = "Session";
+"settings.cards.per.session" = "Cards per session";
+"settings.tenses" = "Verb Tenses";
+"settings.input.mode" = "Input Mode";
+"settings.prefer.typing" = "Prefer typing";
+"settings.input.mode.description" = "When enabled, you'll type answers instead of choosing from options.";
+
+/* Tenses */
+"tense.presente" = "Present";
+"tense.preterito-perfeito" = "Past Perfect";
+"tense.preterito-imperfeito" = "Past Imperfect";
+"tense.futuro-do-presente" = "Future";
+"tense.futuro-do-preterito" = "Conditional";
+"tense.presente-do-subjuntivo" = "Present Subjunctive";
+"tense.preterito-imperfeito-do-subjuntivo" = "Past Imperfect Subjunctive";
+"tense.futuro-do-subjuntivo" = "Future Subjunctive";
+"tense.imperativo" = "Imperative";
+"tense.imperativo-afirmativo" = "Affirmative Imperative";
+"tense.imperativo-negativo" = "Negative Imperative";
+"tense.gerundio-participio" = "Gerund/Participle";
+"tense.presente-continuo" = "Present Continuous";
+"tense.passado-continuo" = "Past Continuous";
+"tense.futuro-continuo" = "Future Continuous";
+"tense.presente-continuo-do-subjuntivo" = "Present Continuous Subjunctive";
+"tense.passado-continuo-do-subjuntivo" = "Past Continuous Subjunctive";
+"tense.futuro-continuo-do-subjuntivo" = "Future Continuous Subjunctive";
+"tense.futuro-composto" = "Future Compound";
+"tense.preterito-perfeito-composto" = "Past Perfect Compound";
+"tense.mais-que-perfeito-composto" = "Pluperfect Compound";
+"tense.futuro-do-presente-composto" = "Future Present Compound";
+"tense.futuro-do-preterito-composto" = "Conditional Compound";
+"tense.preterito-perfeito-do-subjuntivo" = "Past Perfect Subjunctive";
+"tense.preterito-mais-que-perfeito-do-subjuntivo" = "Pluperfect Subjunctive";
+"tense.futuro-composto-do-subjuntivo" = "Future Compound Subjunctive";
+"tense.infinitivo-pessoal" = "Personal Infinitive";
+"tense.infinitivo-pessoal-composto" = "Compound Personal Infinitive";
+
+/* Tense Hints */
+"tense.hint.presente" = "Action happening now or habitually";
+"tense.hint.preterito-perfeito" = "Completed action in the past";
+"tense.hint.preterito-imperfeito" = "Habitual or ongoing action in the past";
+"tense.hint.futuro-do-presente" = "Action that will happen in the future";
+"tense.hint.futuro-do-preterito" = "Action that would happen under a condition";
+"tense.hint.presente-do-subjuntivo" = "Wish, doubt, or feeling in the present";
+"tense.hint.preterito-imperfeito-do-subjuntivo" = "Hypothetical condition or wish in the past";
+"tense.hint.futuro-do-subjuntivo" = "Possible future eventuality";
+"tense.hint.gerundio-participio" = "Ongoing action or resulting state";
+"tense.hint.imperativo" = "Command, request, or advice";
+"tense.hint.imperativo-afirmativo" = "Affirmative command or request";
+"tense.hint.imperativo-negativo" = "Negative command or prohibition";
+"tense.hint.presente-continuo" = "Action happening right now";
+"tense.hint.passado-continuo" = "Action that was happening in the past";
+"tense.hint.futuro-continuo" = "Action that will be happening";
+"tense.hint.presente-continuo-do-subjuntivo" = "Doubt about ongoing action";
+"tense.hint.passado-continuo-do-subjuntivo" = "Doubt about past ongoing action";
+"tense.hint.futuro-continuo-do-subjuntivo" = "Possibility of ongoing action";
+"tense.hint.futuro-composto" = "Action that will have been completed";
+"tense.hint.preterito-perfeito-composto" = "Repeated action in recent past";
+"tense.hint.mais-que-perfeito-composto" = "Action before another past action";
+"tense.hint.futuro-do-presente-composto" = "Future action before another";
+"tense.hint.futuro-do-preterito-composto" = "Action that would have happened";
+"tense.hint.preterito-perfeito-do-subjuntivo" = "Feeling about past action";
+"tense.hint.preterito-mais-que-perfeito-do-subjuntivo" = "Hypothesis about earlier action";
+"tense.hint.futuro-composto-do-subjuntivo" = "Future action before another (eventual)";
+"tense.hint.infinitivo-pessoal" = "Action with defined subject";
+"tense.hint.infinitivo-pessoal-composto" = "Past action with defined subject";
+
+/* Common Mistakes */
+"tense.mistake.presente.1" = "Confusing present tense with present continuous (estar + gerund)";
+"tense.mistake.presente.2" = "Forgetting irregular verb stems like 'eu sei' or 'eu vou'";
+"tense.mistake.preterito-perfeito.1" = "Mixing up pretérito perfeito with pretérito imperfeito";
+"tense.mistake.preterito-perfeito.2" = "Irregular past forms: 'fiz', 'fui', 'disse', 'tive'";
+"tense.mistake.preterito-imperfeito.1" = "Overusing imperfeito when perfeito is needed for completed actions";
+"tense.mistake.preterito-imperfeito.2" = "Forgetting that -er/-ir verbs use -ia endings, not -ava";
+"tense.mistake.futuro-do-presente.1" = "Using 'ir + infinitive' instead (more common in speech)";
+"tense.mistake.futuro-do-presente.2" = "Confusing with futuro do pretérito endings";
+"tense.mistake.futuro-do-preterito.1" = "Confusing conditional with future tense";
+"tense.mistake.futuro-do-preterito.2" = "Forgetting to use with 'se' clauses for hypotheticals";
+"tense.mistake.presente-do-subjuntivo.1" = "Using indicative instead after 'espero que', 'duvido que'";
+"tense.mistake.presente-do-subjuntivo.2" = "Irregular stems: 'seja', 'esteja', 'tenha', 'vá'";
+"tense.mistake.preterito-imperfeito-do-subjuntivo.1" = "Forgetting -sse endings for all conjugation groups";
+"tense.mistake.preterito-imperfeito-do-subjuntivo.2" = "Not pairing with conditional in 'se' clauses";
+"tense.mistake.futuro-do-subjuntivo.1" = "Confusing with infinitive (both look similar for regular verbs)";
+"tense.mistake.futuro-do-subjuntivo.2" = "Using present subjunctive instead after 'quando', 'se'";
+"tense.mistake.gerundio-participio.1" = "Double participles: 'imprimido/impresso', 'aceitado/aceito'";
+"tense.mistake.gerundio-participio.2" = "Overusing gerund compared to infinitive constructions";
+"tense.mistake.imperativo.1" = "Mixing tu and você forms in commands";
+"tense.mistake.imperativo.2" = "Using indicative instead of subjunctive for negative commands";
+"tense.mistake.imperativo-afirmativo.1" = "Confusing tu/você forms: 'fala' (tu) vs 'fale' (você)";
+"tense.mistake.imperativo-afirmativo.2" = "Forgetting pronoun placement after affirmative commands";
+"tense.mistake.imperativo-negativo.1" = "Using indicative forms instead of subjunctive";
+"tense.mistake.imperativo-negativo.2" = "Forgetting 'não' requires different verb form than affirmative";
+"tense.mistake.presente-continuo.1" = "Overusing like English progressive (Portuguese uses simple present more)";
+"tense.mistake.presente-continuo.2" = "Incorrect gerund forms: 'fazendo', 'indo', 'vindo'";
+"tense.mistake.passado-continuo.1" = "Using 'estava' with wrong verb forms";
+"tense.mistake.passado-continuo.2" = "Confusing with pretérito imperfeito simple";
+"tense.mistake.futuro-continuo.1" = "Rare tense - often replaced with 'vou estar + gerund'";
+"tense.mistake.futuro-continuo.2" = "Forgetting 'estarei' conjugation";
+"tense.mistake.presente-continuo-do-subjuntivo.1" = "Using indicative 'está' instead of 'esteja'";
+"tense.mistake.presente-continuo-do-subjuntivo.2" = "Forgetting trigger words that require subjunctive";
+"tense.mistake.passado-continuo-do-subjuntivo.1" = "Mixing 'estava' (indicative) with 'estivesse' (subjunctive)";
+"tense.mistake.passado-continuo-do-subjuntivo.2" = "Incorrect use in conditional sentences";
+"tense.mistake.futuro-continuo-do-subjuntivo.1" = "Very rare - often confused with futuro do subjuntivo";
+"tense.mistake.futuro-continuo-do-subjuntivo.2" = "Using 'quando estiver' instead of 'quando estiver + gerund'";
+"tense.mistake.futuro-composto.1" = "Using wrong auxiliary: 'terei' not 'teria'";
+"tense.mistake.futuro-composto.2" = "Confusing with futuro do pretérito composto";
+"tense.mistake.preterito-perfeito-composto.1" = "Using 'ter' instead of 'haver' in European Portuguese contexts";
+"tense.mistake.preterito-perfeito-composto.2" = "Confusing with simple pretérito perfeito (different meaning)";
+"tense.mistake.mais-que-perfeito-composto.1" = "Forgetting 'tinha' + past participle structure";
+"tense.mistake.mais-que-perfeito-composto.2" = "Using simple pluperfect (-ara/-era/-ira) which is rare";
+"tense.mistake.futuro-do-presente-composto.1" = "Rare tense - confusing with futuro composto";
+"tense.mistake.futuro-do-presente-composto.2" = "Wrong auxiliary conjugation";
+"tense.mistake.futuro-do-preterito-composto.1" = "Forgetting both parts: 'teria' + past participle";
+"tense.mistake.futuro-do-preterito-composto.2" = "Using in wrong clause of conditional sentences";
+"tense.mistake.preterito-perfeito-do-subjuntivo.1" = "Using 'tinha' instead of 'tenha' after subjunctive triggers";
+"tense.mistake.preterito-perfeito-do-subjuntivo.2" = "Confusing with indicative compound past";
+"tense.mistake.preterito-mais-que-perfeito-do-subjuntivo.1" = "Mixing 'tinha' (indicative) with 'tivesse' (subjunctive)";
+"tense.mistake.preterito-mais-que-perfeito-do-subjuntivo.2" = "Essential for contrary-to-fact past conditions";
+"tense.mistake.futuro-composto-do-subjuntivo.1" = "Very rare - often replaced with simpler constructions";
+"tense.mistake.futuro-composto-do-subjuntivo.2" = "Confusing 'tiver' with 'tivesse'";
+"tense.mistake.infinitivo-pessoal.1" = "Unique to Portuguese - doesn't exist in Spanish or English";
+"tense.mistake.infinitivo-pessoal.2" = "Using impersonal infinitive when subject clarity is needed";
+"tense.mistake.infinitivo-pessoal-composto.1" = "Forgetting 'ter' + past participle with personal endings";
+"tense.mistake.infinitivo-pessoal-composto.2" = "Rare tense - often simplified in speech";

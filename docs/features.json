@@ -1,0 +1,817 @@
+{
+  "version": "1.0",
+  "source": "docs/plans/2025-01-06-full-featured-prd.md",
+  "created_at": "2025-01-07",
+  "schema": {
+    "status_values": [
+      "pending",
+      "in_progress",
+      "blocked",
+      "awaiting_review",
+      "completed"
+    ],
+    "verification_types": [
+      "file_exists",
+      "build_succeeds",
+      "tests_pass",
+      "viewinspector_test",
+      "manual"
+    ],
+    "progressive_disclosure": {
+      "viewinspector_test": {
+        "read_first": "docs/viewinspector-guide.md",
+        "reason": "Contains patterns, limitations (CRITICAL: what CANNOT be tested), and project-specific examples",
+        "specialized_guides": {
+          "gestures": "docs/viewinspector-gestures.md",
+          "popups": "docs/viewinspector-popups.md",
+          "styles": "docs/viewinspector-styles.md"
+        },
+        "note": "Read specialized guides only when feature involves that specific testing"
+      }
+    }
+  },
+  "features": [
+    {
+      "id": "prd-2025-01-06:phase-0:test-triage",
+      "name": "Test triage document",
+      "description": "Analyze all test targets and document migration strategy",
+      "phase": "0-foundation",
+      "requires_human_review": true,
+      "deliverable": "docs/test-triage.md",
+      "verification": "file_exists",
+      "source_line": 428,
+      "steps": [
+        "List all test targets in Xcode project",
+        "Categorize tests by type (unit, integration, UI)",
+        "Identify XCUITest scenarios to migrate",
+        "Document ViewInspector migration strategy",
+        "Create docs/test-triage.md with findings"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-07T12:00:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:viewinspector-feasibility",
+      "name": "Verify XCUITest ViewInspector feasibility",
+      "description": "For each XCUITest in test-triage.md, verify if ViewInspector can test it; separate into migratable vs keep-as-simulator-test",
+      "phase": "0-foundation",
+      "requires_human_review": true,
+      "deliverable": "docs/test-triage.md",
+      "verification": "file_exists",
+      "depends_on": [
+        "prd-2025-01-06:phase-0:test-triage"
+      ],
+      "steps": [
+        "Read docs/viewinspector-guide.md for limitations",
+        "For each XCUITest scenario in test-triage.md:",
+        "  - Check if it uses unsupported features (Charts, animations, keyboard, etc.)",
+        "  - Mark as 'migratable' or 'keep-simulator-test'",
+        "Update test-triage.md with feasibility assessment",
+        "Create summary table: migratable count vs simulator-only count",
+        "If any tests should be deleted entirely, list with justification"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-07T14:30:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:standardize-simulator",
+      "name": "Standardize simulator target",
+      "description": "Configure all builds and tests to use iPhone 14 Pro with iOS 26, update all documentation",
+      "phase": "0-foundation",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "steps": [
+        "Update CLAUDE.md default simulator from iPhone 15 to iPhone 14 Pro (iOS 26)",
+        "Update docs/agent-constraints.md xcodebuild examples to use iPhone 14 Pro",
+        "Update scripts/agent-init.ts baseline test command to use iPhone 14 Pro",
+        "Search for any other hardcoded 'iPhone 15' or 'iPhone 17' references",
+        "Run xcodebuild test with new destination to verify it works",
+        "Commit changes"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-07T19:50:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:sampled-test-data",
+      "name": "Create sampled app-data.json for testing",
+      "description": "Generate a smaller app-data-sampled.json with 10 verbs per conjugation for faster simulator test builds",
+      "phase": "0-foundation",
+      "requires_human_review": false,
+      "deliverable": "data/app-data-sampled.json",
+      "verification": "build_succeeds",
+      "steps": [
+        "Add sampling step to scripts/run-pipeline.ts",
+        "Sample 10 verbs from each conjugation pattern (-ar, -er, -ir, irregulars)",
+        "Include all tenses and persons for sampled verbs",
+        "Output to data/app-data-sampled.json",
+        "Add build configuration or scheme for test builds",
+        "Configure test target to load app-data-sampled.json instead of full data",
+        "Verify test build uses sampled data",
+        "Verify production build still uses full app-data.json",
+        "Update scripts/CLAUDE.md with sampling documentation"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-07T20:15:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:xcode-journal",
+      "name": "Initialize Xcode journal",
+      "description": "Create append-only JSONL log for build/test commands",
+      "phase": "0-foundation",
+      "requires_human_review": false,
+      "deliverable": "docs/xcode-journal.jsonl",
+      "verification": "file_exists",
+      "source_line": 429,
+      "steps": [
+        "Create docs/xcode-journal.jsonl with schema header",
+        "Document JSONL format in agent-constraints.md",
+        "Verify file is valid JSONL"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-07T21:45:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:fix-baseline-tests",
+      "name": "Fix or delete failing baseline tests",
+      "description": "Investigate each failing baseline test; fix if valid, delete if obsolete",
+      "phase": "0-foundation",
+      "requires_human_review": true,
+      "deliverable": null,
+      "verification": "tests_pass",
+      "depends_on": [
+        "prd-2025-01-06:phase-0:xcode-journal"
+      ],
+      "steps": [
+        "Run xcodebuild test and capture failing tests",
+        "For each failing test:",
+        "  - Determine root cause (bug in code, bug in test, or obsolete test)",
+        "  - If code bug: fix the code",
+        "  - If test bug: fix the test",
+        "  - If obsolete: delete with justification in commit message",
+        "Log each fix/deletion decision to agent-progress.jsonl",
+        "Verify all tests pass after fixes",
+        "Commit with summary of changes"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:data-summary",
+      "name": "Create data summary",
+      "description": "Distill key facts from data/ JSON files to avoid token-heavy reads",
+      "phase": "0-foundation",
+      "requires_human_review": false,
+      "deliverable": "docs/data-summary.md",
+      "verification": "file_exists",
+      "source_line": 430,
+      "steps": [
+        "Analyze data/ directory structure",
+        "Count verbs, sentences, tenses in each JSON file",
+        "Document key statistics and schema shapes",
+        "Create docs/data-summary.md with distilled facts",
+        "Verify agents can answer data questions without reading raw JSON"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-0:update-claude-md",
+      "name": "Update CLAUDE.md with guardrails",
+      "description": "Add agent guardrails, journal rules, and data access rules",
+      "phase": "0-foundation",
+      "requires_human_review": true,
+      "deliverable": "CLAUDE.md",
+      "verification": "file_exists",
+      "source_line": 431,
+      "depends_on": [
+        "prd-2025-01-06:phase-0:xcode-journal",
+        "prd-2025-01-06:phase-0:data-summary"
+      ],
+      "steps": [
+        "Add reference to docs/features.json",
+        "Add reference to docs/agent-progress.jsonl",
+        "Add reference to docs/agent-constraints.md",
+        "Document xcode-journal.jsonl usage",
+        "Document data-summary.md usage (never read raw data/)",
+        "Add hard stop rules from PRD"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:rename-data-to-repositories",
+      "name": "Rename Data → Repositories",
+      "description": "Rename Sources/ViaVeredaCore/Data/ to Repositories/ for organizational clarity",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Repositories/",
+      "verification": "build_succeeds",
+      "source_line": 439,
+      "steps": [
+        "Rename Sources/ViaVeredaCore/Data/ to Sources/ViaVeredaCore/Repositories/",
+        "Update all import statements across codebase",
+        "Run xcodebuild build and verify no errors",
+        "Run xcodebuild test and verify all tests pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:port-xcuitests",
+      "name": "Port XCUITest scenarios to ViewInspector",
+      "description": "Migrate UI test coverage from XCUITest to ViewInspector",
+      "phase": "1-architecture",
+      "requires_human_review": true,
+      "deliverable": "ViaVeredaAppTests/",
+      "verification": "tests_pass",
+      "source_line": 440,
+      "depends_on": [
+        "prd-2025-01-06:phase-0:viewinspector-feasibility"
+      ],
+      "steps": [
+        "Review test-triage.md for XCUITest inventory and feasibility assessment",
+        "Add ViewInspector dependency if not present",
+        "For each 'migratable' XCUITest scenario, create equivalent ViewInspector test",
+        "Verify ViewInspector tests cover same user flows",
+        "Run full test suite and verify all pass",
+        "Document any scenarios that cannot be migrated"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:delete-xcuitests",
+      "name": "Delete XCUITests after migration",
+      "description": "Remove XCUITest target after ViewInspector migration is complete",
+      "phase": "1-architecture",
+      "requires_human_review": true,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 441,
+      "depends_on": [
+        "prd-2025-01-06:phase-1:port-xcuitests"
+      ],
+      "steps": [
+        "Verify all XCUITest scenarios have ViewInspector equivalents",
+        "Remove XCUITest target from Xcode project",
+        "Delete XCUITest source files",
+        "Run xcodebuild build and verify no errors",
+        "Run xcodebuild test and verify all tests pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:navigation-stack-routing",
+      "name": "NavigationStack path-based routing",
+      "description": "Implement internal state-based navigation using NavigationStack",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Navigation/",
+      "verification": "build_succeeds",
+      "source_line": 442,
+      "steps": [
+        "Create ViaVereda/Navigation/ directory",
+        "Define navigation path enum with all app destinations",
+        "Implement NavigationStack with path binding",
+        "Update existing views to use path-based navigation",
+        "Add ViewInspector tests for navigation flows",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:concurrency-viewmodels-mainactor",
+      "name": "Verify ViewModels are @MainActor",
+      "description": "Ensure all ViewModels are annotated with @MainActor",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 447,
+      "steps": [
+        "Search for all ViewModel classes in codebase",
+        "Verify each has @MainActor annotation",
+        "Add @MainActor to any missing ViewModels",
+        "Run xcodebuild build with strict concurrency checking",
+        "Verify zero concurrency warnings"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:concurrency-repositories-modelactor",
+      "name": "Verify Repositories use @ModelActor",
+      "description": "Confirm repositories use @ModelActor for SwiftData isolation",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 448,
+      "steps": [
+        "Search for all Repository classes in codebase",
+        "Verify each uses @ModelActor for SwiftData access",
+        "Fix any repositories not using @ModelActor",
+        "Run xcodebuild build with strict concurrency checking",
+        "Verify zero concurrency warnings"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:concurrency-sendable-protocols",
+      "name": "Verify Sendable constraints on protocols",
+      "description": "Ensure protocols use Sendable constraints appropriately",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 449,
+      "steps": [
+        "Search for all protocol definitions",
+        "Identify protocols used across actor boundaries",
+        "Add Sendable constraints where appropriate",
+        "Run xcodebuild build with strict concurrency checking",
+        "Verify zero concurrency warnings"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:concurrency-no-unsafe-escapes",
+      "name": "Remove nonisolated(unsafe) escape hatches",
+      "description": "Eliminate any nonisolated(unsafe) usage",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 450,
+      "steps": [
+        "Search codebase for nonisolated(unsafe)",
+        "Search codebase for @unchecked Sendable",
+        "Refactor to eliminate each unsafe escape",
+        "Run xcodebuild build with strict concurrency checking",
+        "Verify zero unsafe escapes remain"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-1:concurrency-async-data-loading",
+      "name": "Verify async/await for all data loading",
+      "description": "Confirm all data loading paths use async/await",
+      "phase": "1-architecture",
+      "requires_human_review": false,
+      "deliverable": null,
+      "verification": "build_succeeds",
+      "source_line": 451,
+      "steps": [
+        "Search for synchronous data loading patterns",
+        "Identify any blocking main thread calls",
+        "Refactor to async/await where needed",
+        "Run xcodebuild build with strict concurrency checking",
+        "Run tests and verify no deadlocks or race conditions"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:extend-sentence-model",
+      "name": "Extend Sentence type with enrichments",
+      "description": "Add sceneSetting, tenseHint, translationNatural, translationLiteral to Sentence in both TypeScript (dataset-types.ts) and Swift models",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "scripts/lib/dataset-types.ts, Sources/ViaVeredaCore/Models/",
+      "verification": "build_succeeds",
+      "source_line": 458,
+      "steps": [
+        "Add optional enrichment fields to Sentence interface in scripts/lib/dataset-types.ts: sceneSetting?, tenseHint?, translationNatural?, translationLiteral?",
+        "Add matching optional properties to Swift Sentence model",
+        "Add CardIssueReport struct (reportedAt, comment) for future report-issue feature",
+        "Add reportedIssue: CardIssueReport? to Swift model",
+        "Run npm run typecheck in scripts/",
+        "Run xcodebuild build and verify no errors"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:update-sentence-generation-prompt",
+      "name": "Update sentence generation to include enrichments",
+      "description": "Modify generate-sentences.ts LLM prompt to generate sceneSetting, tenseHint, and translations inline with each sentence",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "scripts/generate-sentences.ts",
+      "verification": "manual",
+      "source_line": 459,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:extend-sentence-model"
+      ],
+      "steps": [
+        "Update GeneratedSentence interface to include sceneSetting, tenseHint, translationNatural, translationLiteral",
+        "Update buildClaudePrompt to request all enrichment fields in the JSON output",
+        "Update createAndSaveSentence to save enrichment fields to sentence JSON",
+        "Test with --test --limit 5 flag to verify enriched output structure",
+        "Verify existing validation still works"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:regenerate-all-sentences",
+      "name": "Regenerate all sentences with enrichments",
+      "description": "Clear existing sentences and regenerate all ~4,500 with inline enrichments (sceneSetting, tenseHint, translations)",
+      "phase": "2-card-enrichment",
+      "requires_human_review": true,
+      "deliverable": "data/source/sentences/",
+      "verification": "file_exists",
+      "source_line": 460,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:update-sentence-generation-prompt"
+      ],
+      "steps": [
+        "Delete 5 existing sentence files to allow regeneration",
+        "Run generate-sentences.ts --local --limit 5 to generate 5 sample sentences",
+        "Analyze the 5 sentences for: quality, cultural Brazilianness, accuracy of enrichment fields",
+        "STOP and report analysis - await human feedback before proceeding",
+        "(After approval) Backup existing data/source/sentences/ directory",
+        "(After approval) Clear all sentence JSON files",
+        "(After approval) Run generate-sentences.ts --local to regenerate all sentences",
+        "Validate JSON structure includes enrichment fields",
+        "Run full pipeline (run-pipeline.ts) to verify app-data.json output",
+        "Spot-check 10-20 sentences for quality of enrichments"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-08T00:15:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:practice-view-scene-setting",
+      "name": "Scene-setting in practice view",
+      "description": "Display Portuguese scene context above card in practice view",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 461,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:regenerate-all-sentences"
+      ],
+      "steps": [
+        "Add scene-setting Text view above card in PracticeView",
+        "Style with subtle appearance per PRD mockup",
+        "Bind to EnrichedSentence.sceneSetting",
+        "Write ViewInspector test verifying scene-setting displays",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-08T00:30:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:result-view-tense-hint",
+      "name": "Contextual tense hint in result view",
+      "description": "Always show Portuguese tense hint after answer (correct or incorrect)",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 462,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:regenerate-all-sentences"
+      ],
+      "steps": [
+        "Add tense hint Text view to result view",
+        "Display for both correct and incorrect answers",
+        "Bind to EnrichedSentence.tenseHintContextual",
+        "Write ViewInspector test verifying hint displays after correct answer",
+        "Write ViewInspector test verifying hint displays after incorrect answer",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:layered-translation-reveal",
+      "name": "Layered translation reveal",
+      "description": "Implement three-state translation disclosure: hidden → natural → literal → stay revealed",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 463,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:regenerate-all-sentences"
+      ],
+      "steps": [
+        "Create TranslationRevealView component",
+        "Implement three states: hidden, natural, literal",
+        "State 0: Show 'Tap to see translation' (muted)",
+        "State 1: Show translationNatural on tap",
+        "State 2: Show translationLiteral on second tap",
+        "State 3+: Stay revealed (no cycling back)",
+        "Write ViewInspector tests for each state transition",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:report-issue-flag",
+      "name": "Report issue flag with optional comment",
+      "description": "Add per-card quality reporting with CardIssueReport model",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 464,
+      "depends_on": [
+        "prd-2025-01-06:phase-2:extend-sentence-model"
+      ],
+      "note": "Only depends on extend-sentence-model (for CardIssueReport struct), not on regenerate-all-sentences",
+      "steps": [
+        "Add 'Report problem' button to result view",
+        "Create report issue sheet with optional comment field",
+        "Use InspectableSheet wrapper (see docs/viewinspector-popups.md) for testability",
+        "Save CardIssueReport to sentence data",
+        "Write ViewInspector test for report button visibility",
+        "Write ViewInspector test for report submission flow",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-2:accent-validation",
+      "name": "Enforce accent correctness in answer validation",
+      "description": "Exact match required including accents; no special feedback for accent errors",
+      "phase": "2-card-enrichment",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Services/",
+      "verification": "tests_pass",
+      "source_line": 465,
+      "steps": [
+        "Review current answer validation logic",
+        "Ensure exact string comparison (no normalization)",
+        "Verify 'caíu' != 'caiu' is rejected",
+        "Write unit test: correct accent passes",
+        "Write unit test: wrong accent fails",
+        "Write unit test: missing accent fails",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:review-history-model",
+      "name": "ReviewHistory model",
+      "description": "Create ReviewHistoryEntry SwiftData entity for per-review tracking",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Models/ReviewHistoryEntry.swift",
+      "verification": "build_succeeds",
+      "source_line": 473,
+      "steps": [
+        "Create ReviewHistoryEntry struct with id, timestamp, cardId, personKey, wasCorrect",
+        "Add optional responseTimeMs field",
+        "Make Codable and Identifiable",
+        "Create SwiftData @Model version",
+        "Run xcodebuild build and verify no errors",
+        "Write unit tests for model creation"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T16:47:17.017Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:review-history-repository",
+      "name": "ReviewHistoryRepository",
+      "description": "Create actor-isolated repository for ReviewHistory storage",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Repositories/ReviewHistoryRepository.swift",
+      "verification": "build_succeeds",
+      "source_line": 474,
+      "depends_on": [
+        "prd-2025-01-06:phase-3:review-history-model",
+        "prd-2025-01-06:phase-1:rename-data-to-repositories"
+      ],
+      "steps": [
+        "Create ReviewHistoryRepository protocol",
+        "Implement with @ModelActor for SwiftData",
+        "Add save(entry:) method",
+        "Add fetchAll() method",
+        "Add fetchForCard(cardId:) method",
+        "Add fetchForDateRange(start:end:) method",
+        "Run xcodebuild build and verify no errors",
+        "Write unit tests for repository methods"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T17:20:00Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:per-review-logging",
+      "name": "Per-review logging",
+      "description": "Save timestamp, cardId, correct/incorrect, person for every answer",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Services/",
+      "verification": "tests_pass",
+      "source_line": 475,
+      "depends_on": [
+        "prd-2025-01-06:phase-3:review-history-repository"
+      ],
+      "steps": [
+        "Inject ReviewHistoryRepository into SessionCoordinator",
+        "Log ReviewHistoryEntry on every answer submission",
+        "Include timestamp, cardId, personKey, wasCorrect",
+        "Write integration test: answer logged on correct",
+        "Write integration test: answer logged on incorrect",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T17:15:11.601Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:home-quick-stats",
+      "name": "Home screen quick stats",
+      "description": "Display streak count and mastery percentage on home screen",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Home/",
+      "verification": "viewinspector_test",
+      "source_line": 476,
+      "depends_on": [
+        "prd-2025-01-06:phase-3:per-review-logging"
+      ],
+      "steps": [
+        "Add StatsService to compute streak and mastery",
+        "Calculate streak from ReviewHistory (consecutive practice days)",
+        "Calculate mastery from SM2 ease factors",
+        "Display streak count in HomeView",
+        "Display mastery percentage in HomeView",
+        "Write ViewInspector test for stats display",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T17:25:59.031Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:stats-view",
+      "name": "Stats view with calendar and tense mastery",
+      "description": "Calendar patterns visualization and tense mastery progress bars",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Stats/",
+      "verification": "viewinspector_test",
+      "source_line": 477,
+      "depends_on": [
+        "prd-2025-01-06:phase-3:per-review-logging"
+      ],
+      "steps": [
+        "Create StatsView with calendar heat map",
+        "IMPORTANT: Use LazyVGrid of colored rectangles (NOT Swift Charts) for ViewInspector compatibility",
+        "Show practice days from ReviewHistory",
+        "Add tense mastery section with progress bars",
+        "Calculate per-tense mastery from card data",
+        "Add daily cards completed metric",
+        "Write unit tests for heat map data calculation logic",
+        "Write ViewInspector test for calendar grid structure",
+        "Write ViewInspector test for tense mastery bars",
+        "If Charts are required: add simulator UI test instead (Charts not supported by ViewInspector)",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T17:37:18.163Z"
+    },
+    {
+      "id": "prd-2025-01-06:phase-3:weak-verbs-list",
+      "name": "Weak verbs list (informational)",
+      "description": "Display sorted list of weakest verbs by SM2 ease factor; no tap action",
+      "phase": "3-practice-history",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Stats/",
+      "verification": "viewinspector_test",
+      "source_line": 478,
+      "depends_on": [
+        "prd-2025-01-06:phase-3:per-review-logging"
+      ],
+      "steps": [
+        "Query cards sorted by ease factor (ascending)",
+        "Group by verb to get weakest verbs",
+        "Display in StatsView as scrollable list",
+        "Show verb infinitive and ease factor indicator",
+        "No tap action (informational only per PRD)",
+        "Write ViewInspector test for weak verbs display",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-4:tense-explanation-model",
+      "name": "TenseExplanation model",
+      "description": "Create model for Portuguese tense content (~10 entries)",
+      "phase": "4-tense-reference",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Models/TenseExplanation.swift",
+      "verification": "build_succeeds",
+      "source_line": 486,
+      "steps": [
+        "Create TenseExplanation struct",
+        "Add tense identifier field",
+        "Add Portuguese description field",
+        "Add Brazilian Portuguese usage notes",
+        "Add common mistakes array",
+        "Add example sentences array",
+        "Make Codable and Identifiable",
+        "Run xcodebuild build and verify no errors"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "prd-2025-01-06:phase-4:generate-tense-content",
+      "name": "Generate tense explanations",
+      "description": "Add localized tense hints and TenseExplanation content for all 29 tenses",
+      "phase": "4-tense-reference",
+      "requires_human_review": false,
+      "deliverable": "Sources/ViaVeredaCore/Models/TenseExplanation.swift, ViaVereda/Localization/",
+      "verification": "tests_pass",
+      "source_line": 487,
+      "depends_on": [
+        "prd-2025-01-06:phase-4:tense-explanation-model"
+      ],
+      "steps": [
+        "Add Tense.hintKey property returning localization key",
+        "Add hint localizations to en.lproj/Localizable.strings and pt-BR.lproj/Localizable.strings",
+        "Add TenseExplanation.forTense(_:) static method with content for all 29 tenses",
+        "Add commonMistakeKeys (localization keys) for each tense",
+        "Add common mistake localizations to both .strings files",
+        "Add exampleSentences (Portuguese, not localized) for each tense",
+        "Update ConjugationCard.tenseHintKey to use new localization approach",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T18:37:19.365Z",
+      "notes": "Implemented directly in code instead of JSON file. Content is localized via .strings files (hints, common mistakes) and static Swift data (example sentences in Portuguese)."
+    },
+    {
+      "id": "prd-2025-01-06:phase-4:tense-deep-dive-modal",
+      "name": "Tense deep-dive modal",
+      "description": "Tappable tense label in result view opens explanation modal",
+      "phase": "4-tense-reference",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 489,
+      "depends_on": [
+        "prd-2025-01-06:phase-4:generate-tense-content"
+      ],
+      "steps": [
+        "Make tense label tappable in result view",
+        "Create TenseExplanationModal view",
+        "Use InspectableSheet wrapper (see docs/viewinspector-popups.md) for testability",
+        "Load content via TenseExplanation.forTense(_:)",
+        "Display localized tense hint using LocalizedStringKey(tense.hintKey)",
+        "Display common mistakes using LocalizedStringKey for each commonMistakeKey",
+        "Display example sentences (Portuguese)",
+        "Write ViewInspector test for modal presentation",
+        "Write ViewInspector test for modal content",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed"
+    },
+    {
+      "id": "prd-2025-01-06:phase-4:tense-browser-settings",
+      "name": "Tense browser in Settings",
+      "description": "Browse all tense explanations via navigation in Settings",
+      "phase": "4-tense-reference",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Settings/",
+      "verification": "viewinspector_test",
+      "source_line": 490,
+      "depends_on": [
+        "prd-2025-01-06:phase-4:generate-tense-content"
+      ],
+      "steps": [
+        "Add 'Tense Reference' row in SettingsView",
+        "Create TenseBrowserView with list of all tenses (Tense.allCases)",
+        "Navigate to TenseExplanationView on tap",
+        "Load content via TenseExplanation.forTense(_:)",
+        "Reuse TenseExplanationModal content",
+        "Write ViewInspector test for navigation",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "prd-2025-01-06:phase-4:personalized-patterns",
+      "name": "Personalized patterns in tense modal",
+      "description": "Surface 3-layer analytics data (person/tense/ending stats) in tense modal",
+      "phase": "4-tense-reference",
+      "requires_human_review": false,
+      "deliverable": "ViaVereda/Features/Practice/",
+      "verification": "viewinspector_test",
+      "source_line": 491,
+      "depends_on": [
+        "prd-2025-01-06:phase-4:tense-deep-dive-modal",
+        "prd-2025-01-06:phase-3:per-review-logging"
+      ],
+      "steps": [
+        "Query ReviewHistory for tense-specific stats",
+        "Calculate error rate by person (eu, você, etc.)",
+        "Calculate error rate by verb ending (-ar, -er, -ir)",
+        "Add 'Your patterns' section to tense modal",
+        "Prefer text-based display or ProgressView for patterns (Charts not ViewInspector-compatible)",
+        "Show only when sufficient data exists",
+        "Write unit tests for error rate calculation logic",
+        "Write ViewInspector test for patterns display (text/progress bars)",
+        "Write ViewInspector test for empty state",
+        "If Charts are required: add simulator UI test instead",
+        "Run xcodebuild test and verify all pass"
+      ],
+      "status": "completed",
+      "completed_at": "2026-01-09T19:46:34.842Z"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "viavereda_1024_any.png",
+      "filename" : "viavereda_light_1024.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "viavereda_1024_dark.png",
+      "filename" : "viavereda_dark_1014.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -25,6 +25,7 @@
           "value" : "tinted"
         }
       ],
+      "filename" : "viavereda_tinted_1024.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"

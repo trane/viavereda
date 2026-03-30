@@ -41,14 +41,14 @@ The following tests have flaky behavior due to SwiftUI sheet interaction timing:
 # Run all UI tests
 xcodebuild -project ViaVeredaApp/ViaVeredaApp.xcodeproj \
   -scheme ViaVeredaApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \
-  test -only-testing:ViaVeredaAppUITests
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro' \
+  test -only-testing:ViaVeredaAppUITests 2>&1 | xcsift -f toon
 
 # Run specific test
 xcodebuild -project ViaVeredaApp/ViaVeredaApp.xcodeproj \
   -scheme ViaVeredaApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \
-  test -only-testing:ViaVeredaAppUITests/PracticeFlowUITests/testCompleteFullPracticeSession
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro' \
+  test -only-testing:ViaVeredaAppUITests/PracticeFlowUITests/testCompleteFullPracticeSession 2>&1 | xcsift -f toon
 ```
 
 ### Via Claude
@@ -162,17 +162,17 @@ rm -rf ViaVeredaApp/ViaVeredaApp.xcodeproj/DerivedData
 # Rebuild
 xcodebuild -project ViaVeredaApp/ViaVeredaApp.xcodeproj \
   -scheme ViaVeredaApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro' \
   clean build-for-testing
 ```
 
 ### Simulator issues
 ```bash
 # Reset simulator
-xcrun simctl erase "iPhone 17 Pro"
+xcrun simctl erase "iPhone 14 Pro"
 
 # Boot simulator
-xcrun simctl boot "iPhone 17 Pro"
+xcrun simctl boot "iPhone 14 Pro"
 ```
 
 ### Flaky tests

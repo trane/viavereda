@@ -1,12 +1,13 @@
-import type { IntermediateVerb, Issue } from './types.ts';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { datasetPaths } from './dataset-paths.ts';
+import type { IntermediateVerb, Issue } from "./types.ts";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { datasetPaths } from "./dataset-paths.ts";
+import { extractAndReplaceVerb, validateVerbPlacement } from "./blank-replacement.ts";
 
-export type ClaudeModel = 'opus' | 'sonnet';
+export type ClaudeModel = "opus" | "sonnet";
 
 interface Message {
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   content: string;
 }
 
@@ -26,7 +27,7 @@ interface AnthropicResponse {
   };
 }
 
-export type ValidationProvider = 'anthropic' | 'local';
+export type ValidationProvider = "anthropic" | "local";
 
 export interface ValidationConfig {
   provider: ValidationProvider;
@@ -43,11 +44,15 @@ export class ClaudeValidationClient {
   private modelType: ClaudeModel;
   private debug: boolean;
 
-  constructor(config: string | ValidationConfig, debug: boolean = false, model: ClaudeModel = 'opus') {
-    if (typeof config === 'string') {
+  constructor(
+    config: string | ValidationConfig,
+    debug: boolean = false,
+    model: ClaudeModel = "opus",
+  ) {
+    if (typeof config === "string") {
       // Legacy mode: assume Anthropic
       this.config = {
-        provider: 'anthropic',
+        provider: "anthropic",
         anthropicApiKey: config,
         debug,
         model,
@@ -55,35 +60,35 @@ export class ClaudeValidationClient {
     } else {
       this.config = config;
     }
-    
+
     this.debug = this.config.debug ?? false;
-    this.modelType = this.config.model ?? 'opus';
+    this.modelType = this.config.model ?? "opus";
     this.model = this.getModelId(this.modelType);
-    
+
     this.validateConfig();
 
     if (this.debug) {
-      console.log(`[DEBUG] ClaudeValidationClient initialized with provider: ${this.config.provider}, model: ${this.modelType} (${this.model})`);
+      console.log(
+        `[DEBUG] ClaudeValidationClient initialized with provider: ${this.config.provider}, model: ${this.modelType} (${this.model})`,
+      );
     }
   }
 
   private validateConfig(): void {
-    if (this.config.provider === 'anthropic') {
+    if (this.config.provider === "anthropic") {
       if (!this.config.anthropicApiKey) {
-        throw new Error('ANTHROPIC_API_KEY required when using anthropic provider');
+        throw new Error("ANTHROPIC_API_KEY required when using anthropic provider");
       }
     }
-    
-    if (this.config.provider === 'local') {
+
+    if (this.config.provider === "local") {
       if (!this.config.localUrl) {
-        throw new Error('LOCAL_LLM_URL required for local provider');
+        throw new Error("LOCAL_LLM_URL required for local provider");
       }
     }
-    
-    if (!['anthropic', 'local'].includes(this.config.provider)) {
-      throw new Error(
-        `Invalid provider: ${this.config.provider}. Must be 'anthropic' or 'local'`
-      );
+
+    if (!["anthropic", "local"].includes(this.config.provider)) {
+      throw new Error(`Invalid provider: ${this.config.provider}. Must be 'anthropic' or 'local'`);
     }
   }
 
@@ -92,8 +97,8 @@ export class ClaudeValidationClient {
    */
   private getModelId(model: ClaudeModel): string {
     const modelMap: Record<ClaudeModel, string> = {
-      'opus': 'claude-opus-4-5-20251101',
-      'sonnet': 'claude-sonnet-4-5-20250929'
+      opus: "claude-opus-4-5-20251101",
+      sonnet: "claude-sonnet-4-5-20250929",
     };
     return modelMap[model];
   }
@@ -103,19 +108,19 @@ export class ClaudeValidationClient {
    */
   private mapTenseToKebabCase(camelTense: string): string {
     const reverseMap: Record<string, string> = {
-      'presente': 'presente',
-      'preteritoPerfeito': 'preterito-perfeito',
-      'preteritoImperfeito': 'preterito-imperfeito',
-      'futuroDoPresente': 'futuro-do-presente',
-      'futuroDoPreterito': 'futuro-do-preterito',
-      'presenteDoSubjuntivo': 'presente-do-subjuntivo',
-      'preteritoImperfeitoDoSubjuntivo': 'preterito-imperfeito-do-subjuntivo',
-      'futuroDoSubjuntivo': 'futuro-do-subjuntivo',
-      'imperativo': 'imperativo',
-      'gerundioParticipio': 'gerundio-participio',
-      'preteritoPerfeito Composto': 'preterito-perfeito-composto',
-      'maisQuePerfeito Composto': 'mais-que-perfeito-composto',
-      'futuroComposto': 'futuro-composto'
+      presente: "presente",
+      preteritoPerfeito: "preterito-perfeito",
+      preteritoImperfeito: "preterito-imperfeito",
+      futuroDoPresente: "futuro-do-presente",
+      futuroDoPreterito: "futuro-do-preterito",
+      presenteDoSubjuntivo: "presente-do-subjuntivo",
+      preteritoImperfeitoDoSubjuntivo: "preterito-imperfeito-do-subjuntivo",
+      futuroDoSubjuntivo: "futuro-do-subjuntivo",
+      imperativo: "imperativo",
+      gerundioParticipio: "gerundio-participio",
+      "preteritoPerfeito Composto": "preterito-perfeito-composto",
+      "maisQuePerfeito Composto": "mais-que-perfeito-composto",
+      futuroComposto: "futuro-composto",
     };
     return reverseMap[camelTense] || camelTense;
   }
@@ -128,7 +133,14 @@ export class ClaudeValidationClient {
     lemma: string,
     tense: string, // camelCase
     newTemplate: string,
-    cefrLevel: string
+    cefrLevel: string,
+    verbForm: string,
+    blankMetadata: {
+      verbPosition: number;
+      wordCount: number;
+      triggerWord: string | null;
+      clausePosition: string;
+    },
   ): Promise<number> {
     const kebabTense = this.mapTenseToKebabCase(tense);
     const sentencesDir = datasetPaths.source.sentences;
@@ -144,7 +156,7 @@ export class ClaudeValidationClient {
     const matchingFiles: string[] = [];
 
     for (const file of allFiles) {
-      if (!file.endsWith('.json')) continue;
+      if (!file.endsWith(".json")) continue;
       if (!file.startsWith(prefix)) continue;
 
       // Check if this is the exact tense or a longer tense that starts with the same words
@@ -156,8 +168,8 @@ export class ClaudeValidationClient {
 
       // If the next part starts with another tense indicator, skip it
       // Tense indicators: "do-", "composto", "perfeito", "imperfeito"
-      const tenseIndicators = ['do-', 'composto-', 'perfeito-', 'imperfeito-'];
-      const hasExtension = tenseIndicators.some(indicator => afterPrefix.startsWith(indicator));
+      const tenseIndicators = ["do-", "composto-", "perfeito-", "imperfeito-"];
+      const hasExtension = tenseIndicators.some((indicator) => afterPrefix.startsWith(indicator));
 
       if (hasExtension) {
         // This file has a longer tense name, skip it
@@ -171,15 +183,25 @@ export class ClaudeValidationClient {
       // Update ALL matching files
       for (const file of matchingFiles) {
         const filePath = join(sentencesDir, file);
-        const content = await readFile(filePath, 'utf-8');
+        const content = await readFile(filePath, "utf-8");
         const sentenceData = JSON.parse(content);
 
-        // Update template and metadata
+        // Update template and metadata with blank replacement metadata
         sentenceData.template = newTemplate;
-        sentenceData.metadata.generatedFrom = 'opus-regeneration';
+        sentenceData.metadata.generatedFrom = "opus-regeneration";
+        sentenceData.metadata.form = verbForm;
+        sentenceData.metadata.verbPosition = blankMetadata.verbPosition;
+        sentenceData.metadata.wordCount = blankMetadata.wordCount;
+        sentenceData.metadata.triggerWord = blankMetadata.triggerWord;
+        sentenceData.metadata.clausePosition = blankMetadata.clausePosition;
         sentenceData.vocabLevel = cefrLevel;
 
-        await writeFile(filePath, JSON.stringify(sentenceData, null, 2), 'utf-8');
+        // Update blanks array with correct position
+        if (sentenceData.blanks && sentenceData.blanks[0]) {
+          sentenceData.blanks[0].position = blankMetadata.verbPosition;
+        }
+
+        await writeFile(filePath, JSON.stringify(sentenceData, null, 2), "utf-8");
 
         if (this.debug) {
           console.log(`[DEBUG] Updated existing file: ${file}`);
@@ -196,25 +218,30 @@ export class ClaudeValidationClient {
         template: newTemplate,
         blanks: [
           {
-            position: 1,
-            type: 'form',
+            position: blankMetadata.verbPosition,
+            type: "form",
             valid: [
               {
                 lemma,
-                tense: kebabTense
-              }
-            ]
-          }
+                tense: kebabTense,
+              },
+            ],
+          },
         ],
         vocabLevel: cefrLevel,
         metadata: {
-          generatedFrom: 'opus-regeneration',
+          generatedFrom: "opus-regeneration",
           originalTense: kebabTense,
-          lemma
-        }
+          lemma,
+          form: verbForm,
+          verbPosition: blankMetadata.verbPosition,
+          wordCount: blankMetadata.wordCount,
+          triggerWord: blankMetadata.triggerWord,
+          clausePosition: blankMetadata.clausePosition,
+        },
       };
 
-      await writeFile(filePath, JSON.stringify(sentenceData, null, 2), 'utf-8');
+      await writeFile(filePath, JSON.stringify(sentenceData, null, 2), "utf-8");
 
       if (this.debug) {
         console.log(`[DEBUG] Created new file: ${id}.json`);
@@ -230,7 +257,7 @@ export class ClaudeValidationClient {
       console.log(`[DEBUG] System prompt length: ${systemPrompt.length} chars`);
     }
 
-    const messages: Message[] = [{ role: 'user', content: prompt }];
+    const messages: Message[] = [{ role: "user", content: prompt }];
 
     const requestBody: AnthropicRequest = {
       model: this.model,
@@ -243,12 +270,12 @@ export class ClaudeValidationClient {
     const maxRetries = 3;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': this.config.anthropicApiKey!,
-            'anthropic-version': '2023-06-01',
+            "Content-Type": "application/json",
+            "x-api-key": this.config.anthropicApiKey!,
+            "anthropic-version": "2023-06-01",
           },
           body: JSON.stringify(requestBody),
         });
@@ -269,24 +296,26 @@ export class ClaudeValidationClient {
             const delay = Math.pow(2, attempt) * 1000;
             console.log(`  ⚠️  Rate limit (429): ${errorDetails}`);
             console.log(`     Retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
+            await new Promise((resolve) => setTimeout(resolve, delay));
             continue;
           }
 
           throw new Error(`Claude API error (${response.status}): ${errorDetails}`);
         }
 
-        const data = await response.json() as AnthropicResponse;
+        const data = (await response.json()) as AnthropicResponse;
 
         if (!data.content || data.content.length === 0) {
-          throw new Error('Claude API returned empty content array');
+          throw new Error("Claude API returned empty content array");
         }
 
         const responseText = data.content[0].text;
 
         if (this.debug) {
           console.log(`[DEBUG] Response length: ${responseText.length} chars`);
-          console.log(`[DEBUG] Token usage: ${data.usage?.input_tokens || 0} in, ${data.usage?.output_tokens || 0} out`);
+          console.log(
+            `[DEBUG] Token usage: ${data.usage?.input_tokens || 0} in, ${data.usage?.output_tokens || 0} out`,
+          );
         }
 
         return responseText;
@@ -296,61 +325,61 @@ export class ClaudeValidationClient {
         }
         const delay = Math.pow(2, attempt) * 1000;
         console.log(`  ⚠️  Retry ${attempt + 1}/${maxRetries} after ${delay}ms`);
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
 
-    throw new Error('Unreachable');
+    throw new Error("Unreachable");
   }
 
   private async callAPILocal(prompt: string, systemPrompt: string): Promise<string> {
     const messages: any[] = [];
-    
+
     if (systemPrompt) {
-      messages.push({ role: 'system', content: systemPrompt });
+      messages.push({ role: "system", content: systemPrompt });
     }
-    messages.push({ role: 'user', content: prompt });
+    messages.push({ role: "user", content: prompt });
 
     const url = `${this.config.localUrl}/v1/chat/completions`;
-    
+
     const maxRetries = 3;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         const response = await fetch(url, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer dummy-key',
+            "Content-Type": "application/json",
+            Authorization: "Bearer dummy-key",
           },
           body: JSON.stringify({
             messages,
-            temperature: 0.7,
-            max_tokens: 4096,
+            temperature: 0.6,
+            max_tokens: 8192,
           }),
         });
 
         if (!response.ok) {
           const errorText = await response.text();
-          
+
           if (response.status === 429 && attempt < maxRetries) {
             const delay = Math.pow(2, attempt) * 1000;
             console.log(`  ⚠️  Rate limit (429): Retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
+            await new Promise((resolve) => setTimeout(resolve, delay));
             continue;
           }
-          
+
           throw new Error(
             `Local LLM error (${response.status}): ${errorText}\n` +
-            `URL: ${url}\nCheck that LM Studio is running`
+              `URL: ${url}\nCheck that LM Studio is running`,
           );
         }
 
-        const data = await response.json() as any;
+        const data = (await response.json()) as any;
 
         if (!data.choices?.[0]?.message?.content) {
           throw new Error(
-            'Local LLM returned invalid response format. ' +
-            'Expected: {choices: [{message: {content: "..."}}]}'
+            "Local LLM returned invalid response format. " +
+              'Expected: {choices: [{message: {content: "..."}}]}',
           );
         }
 
@@ -358,7 +387,9 @@ export class ClaudeValidationClient {
 
         if (this.debug) {
           console.log(`[DEBUG] Local response length: ${responseText.length} chars`);
-          console.log(`[DEBUG] Token usage: ${data.usage?.prompt_tokens || 0} in, ${data.usage?.completion_tokens || 0} out`);
+          console.log(
+            `[DEBUG] Token usage: ${data.usage?.prompt_tokens || 0} in, ${data.usage?.completion_tokens || 0} out`,
+          );
         }
 
         return responseText;
@@ -368,15 +399,15 @@ export class ClaudeValidationClient {
         }
         const delay = Math.pow(2, attempt) * 1000;
         console.log(`  ⚠️  Retry ${attempt + 1}/${maxRetries} after ${delay}ms`);
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
 
-    throw new Error('Unreachable');
+    throw new Error("Unreachable");
   }
 
   private async callAPI(prompt: string, systemPrompt: string): Promise<string> {
-    if (this.config.provider === 'anthropic') {
+    if (this.config.provider === "anthropic") {
       return this.callAPIAnthropic(prompt, systemPrompt);
     } else {
       return this.callAPILocal(prompt, systemPrompt);
@@ -423,13 +454,15 @@ If no issues: {"issues": []}`;
 
       const response = JSON.parse(jsonText.trim());
 
-      if (!response || typeof response !== 'object') {
-        throw new Error('Invalid response structure from Claude');
+      if (!response || typeof response !== "object") {
+        throw new Error("Invalid response structure from Claude");
       }
       return Array.isArray(response.issues) ? response.issues : [];
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`);
+        throw new Error(
+          `Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`,
+        );
       }
       throw error;
     }
@@ -511,13 +544,15 @@ If no issues: {"issues": []}`;
 
       const response = JSON.parse(jsonText.trim());
 
-      if (!response || typeof response !== 'object') {
-        throw new Error('Invalid response structure from Claude');
+      if (!response || typeof response !== "object") {
+        throw new Error("Invalid response structure from Claude");
       }
       return Array.isArray(response.issues) ? response.issues : [];
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`);
+        throw new Error(
+          `Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`,
+        );
       }
       throw error;
     }
@@ -536,7 +571,7 @@ PREVIOUS CONJUGATIONS (HAD ERRORS):
 ${JSON.stringify(verb.conjugations, null, 2)}
 
 VALIDATION FEEDBACK:
-${issues.map(i => `- [${i.field}] ${i.message}`).join('\n')}
+${issues.map((i) => `- [${i.field}] ${i.message}`).join("\n")}
 
 Your task: Generate corrected conjugations that address ALL feedback above.
 
@@ -562,13 +597,15 @@ Return ONLY valid JSON (no markdown):
 
       const response = JSON.parse(jsonText.trim());
 
-      if (!response || typeof response !== 'object') {
-        throw new Error('Invalid response structure from Claude');
+      if (!response || typeof response !== "object") {
+        throw new Error("Invalid response structure from Claude");
       }
       verb.conjugations = response;
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`);
+        throw new Error(
+          `Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`,
+        );
       }
       throw error;
     }
@@ -577,30 +614,210 @@ Return ONLY valid JSON (no markdown):
   /**
    * Regenerates sentences and writes them back to source files (NEW DATA MODEL)
    * This is the correct method to use in the new pipeline
+   * Uses two-step process: generate complete sentences, then replace verb with blank
    */
   async regenerateSentencesToSourceFiles(verb: IntermediateVerb, issues: Issue[]): Promise<number> {
-    // First, regenerate sentences (gets new templates from Opus)
-    await this.regenerateSentences(verb, issues);
+    // First, regenerate complete sentences (NOT templates with blanks)
+    const completeSentences = await this.regenerateCompleteSentences(verb, issues);
 
-    // Now write each regenerated sentence back to its source file
+    // Now process each sentence: replace verb with blank and write to source file
     let updatedCount = 0;
-    for (const [tense, template] of Object.entries(verb.sentenceTemplates || {})) {
+    for (const [tense, sentence] of Object.entries(completeSentences)) {
       try {
+        // Get the verb form for this tense (use "eu" person as reference)
+        const tenseConjugations = verb.conjugations[tense];
+        if (!tenseConjugations) {
+          if (this.debug) {
+            console.log(`[DEBUG] No conjugations for tense: ${tense}`);
+          }
+          continue;
+        }
+
+        // Use "eu" form as the reference form
+        const verbForm = tenseConjugations["eu"] || tenseConjugations["voce_ele_ela"];
+        if (!verbForm || verbForm === "-") {
+          if (this.debug) {
+            console.log(`[DEBUG] No valid verb form for ${verb.infinitive}/${tense}`);
+          }
+          continue;
+        }
+
+        // Step 1: Replace verb with blank using deterministic replacement
+        const { template, metadata } = extractAndReplaceVerb(sentence, verbForm);
+
+        // Step 2: Validate verb placement
+        validateVerbPlacement(template, metadata, {
+          minWordCount: 7,
+        });
+
+        // Step 3: Write to source files with full metadata
         await this.updateSentenceSourceFile(
           verb.infinitive,
-          tense, // camelCase
+          tense,
           template,
-          verb.cefrLevel || 'A1'
+          verb.cefrLevel || "A1",
+          verbForm,
+          {
+            verbPosition: metadata.verbPosition,
+            wordCount: metadata.wordCount,
+            triggerWord: metadata.triggerWord,
+            clausePosition: metadata.clausePosition,
+          },
         );
         updatedCount++;
       } catch (error) {
         if (this.debug) {
-          console.log(`[DEBUG] Failed to update ${verb.infinitive}-${tense}: ${error}`);
+          const errorMsg = error instanceof Error ? error.message : String(error);
+          console.log(`[DEBUG] Failed to update ${verb.infinitive}-${tense}: ${errorMsg}`);
         }
       }
     }
 
     return updatedCount;
+  }
+
+  /**
+   * Regenerates COMPLETE sentences (not templates with blanks)
+   * Returns a map of tense -> complete sentence
+   */
+  private async regenerateCompleteSentences(
+    verb: IntermediateVerb,
+    issues: Issue[],
+  ): Promise<Record<string, string>> {
+    const systemPrompt = `You are an expert Brazilian Portuguese linguist. Return ONLY valid JSON with no markdown formatting.`;
+
+    // Build Sonnet-specific critical constraints section if using Sonnet
+    const criticalConstraintsSection =
+      this.modelType === "sonnet"
+        ? `
+
+CRITICAL CONSTRAINTS (you violated these before):
+- Minimum 7 words, ideal 7-15 words
+- Must be natural and conversational
+- Must demonstrate the verb form clearly
+- Avoid overly simple constructions like "Eu sou feliz" (only 3 words!)
+
+Previous attempt was rejected for: ${issues.map((i) => i.message).join("; ")}
+`
+        : "";
+
+    if (this.debug && this.modelType === "sonnet") {
+      console.log("[DEBUG] Adding Sonnet-specific critical constraints to prompt");
+    }
+
+    // Get representative verb forms for each tense (use "eu" person)
+    const verbForms: Record<string, string> = {};
+    for (const [tense, conjugations] of Object.entries(verb.conjugations)) {
+      const form = conjugations["eu"] || conjugations["voce_ele_ela"];
+      if (form && form !== "-") {
+        verbForms[tense] = form;
+      }
+    }
+
+    const prompt = `Generate corrected COMPLETE sentences that fix the reported issues:
+
+Verb: ${verb.infinitive} (${verb.translation})
+CEFR Level: ${verb.cefrLevel}
+Reflexive: ${verb.isReflexive || false}
+
+VERB FORMS TO USE (use "eu" person conjugations):
+${Object.entries(verbForms)
+  .map(([tense, form]) => `${tense}: "${form}"`)
+  .join("\n")}
+
+PREVIOUS SENTENCES (HAD ERRORS):
+${JSON.stringify(verb.sentenceTemplates, null, 2)}
+
+VALIDATION FEEDBACK (MUST FIX ALL ERROR-LEVEL ISSUES):
+${issues.map((i) => `- [${i.field}] ${i.severity === "error" ? "❌" : "⚠️"} ${i.message}`).join("\n")}${criticalConstraintsSection}
+
+CRITICAL INSTRUCTIONS - READ CAREFULLY:
+
+1. Generate COMPLETE sentences (NOT templates with blanks)
+   - Use the exact verb forms provided above (e.g., use "estou" for presente, not "____")
+   - The sentence should be complete and grammatically correct
+   - Example: "Estou muito feliz hoje." (NOT "____ muito feliz hoje.")
+
+2. For ERROR-level issues (❌), you MUST fix or change the sentence:
+   - If error says "missing [word]" → ADD that word to the sentence
+   - If error says "incorrect [word]" → REPLACE that word in the sentence
+   - If error says "too advanced/complex" → SIMPLIFY the sentence (use simpler words/structure)
+   - If error says "incomplete" → COMPLETE the sentence
+
+3. The output MUST be DIFFERENT from the input when there are errors
+   - Check: Did you actually change something?
+   - If your output matches the input exactly, you FAILED
+
+4. Warning-level issues (⚠️) are optional to address
+
+Requirements for ALL sentences:
+- Use the EXACT verb form provided for each tense
+- Sentences must work with the "eu" person (first person singular)
+- 7-15 words per sentence
+- Natural, contextually appropriate for CEFR ${verb.cefrLevel}
+- For reflexive verbs, include reflexive pronoun (me, te, se, nos, se)
+
+CEFR ${verb.cefrLevel} Guidelines:
+${
+  verb.cefrLevel === "A1"
+    ? `- Use simple, concrete contexts (daily activities, basic emotions, common situations)
+- Avoid complex grammatical structures (conditionals with subjunctive, causal constructions)
+- Use common, everyday vocabulary
+- Keep sentences straightforward and direct
+Examples for A1: "Estou muito feliz hoje.", "Fui ao mercado ontem.", "Estou cansado agora."`
+    : ""
+}
+${
+  verb.cefrLevel === "A2"
+    ? `- Use familiar contexts (work, family, shopping, local area)
+- Simple conditionals OK, but avoid nested clauses
+- Vocabulary can be slightly more varied
+Examples for A2: "Sou professor na escola.", "Vou viajar amanhã.", "Estou estudando muito."`
+    : ""
+}
+${
+  verb.cefrLevel === "B1"
+    ? `- More complex contexts OK (expressing opinions, describing experiences)
+- Can use conditionals and some subjunctive
+- More sophisticated vocabulary acceptable
+Examples for B1: "Sou importante para todos.", "Tenho participado das reuniões.", "Estou considerando a proposta."`
+    : ""
+}
+
+Return ONLY valid JSON (no markdown):
+{
+  "presente": "complete sentence with verb form",
+  "preteritoPerfeito": "complete sentence with verb form",
+  "preteritoImperfeito": "complete sentence with verb form",
+  "futuroDoPresente": "complete sentence with verb form",
+  "futuroDoPreterito": "complete sentence with verb form",
+  "presenteDoSubjuntivo": "complete sentence with verb form",
+  "preteritoImperfeitoDoSubjuntivo": "complete sentence with verb form",
+  "futuroDoSubjuntivo": "complete sentence with verb form",
+  "imperativo": "complete sentence with verb form",
+  "gerundioParticipio": "complete sentence with verb form"
+}`;
+
+    const responseText = await this.callAPI(prompt, systemPrompt);
+    try {
+      // Try to extract JSON from markdown if present
+      const jsonMatch = responseText.match(/```json\n([\s\S]*?)\n```/);
+      const jsonText = jsonMatch ? jsonMatch[1] : responseText;
+
+      const response = JSON.parse(jsonText.trim());
+
+      if (!response || typeof response !== "object") {
+        throw new Error("Invalid response structure from Claude");
+      }
+      return response;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error(
+          `Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`,
+        );
+      }
+      throw error;
+    }
   }
 
   /**
@@ -612,8 +829,9 @@ Return ONLY valid JSON (no markdown):
     const systemPrompt = `You are an expert Brazilian Portuguese linguist. Return ONLY valid JSON with no markdown formatting.`;
 
     // Build Sonnet-specific critical constraints section if using Sonnet
-    const criticalConstraintsSection = this.modelType === 'sonnet'
-      ? `
+    const criticalConstraintsSection =
+      this.modelType === "sonnet"
+        ? `
 
 CRITICAL CONSTRAINTS (you violated these before):
 - Minimum 7 words, ideal 7-15 words
@@ -621,12 +839,12 @@ CRITICAL CONSTRAINTS (you violated these before):
 - Must demonstrate the verb form clearly
 - Avoid overly simple constructions like "Eu sou feliz" (only 3 words!)
 
-Previous attempt was rejected for: ${issues.map(i => i.message).join('; ')}
+Previous attempt was rejected for: ${issues.map((i) => i.message).join("; ")}
 `
-      : '';
+        : "";
 
-    if (this.debug && this.modelType === 'sonnet') {
-      console.log('[DEBUG] Adding Sonnet-specific critical constraints to prompt');
+    if (this.debug && this.modelType === "sonnet") {
+      console.log("[DEBUG] Adding Sonnet-specific critical constraints to prompt");
     }
 
     const prompt = `Generate corrected sentence templates that fix the reported issues:
@@ -639,7 +857,7 @@ PREVIOUS SENTENCES (HAD ERRORS):
 ${JSON.stringify(verb.sentenceTemplates, null, 2)}
 
 VALIDATION FEEDBACK (MUST FIX ALL ERROR-LEVEL ISSUES):
-${issues.map(i => `- [${i.field}] ${i.severity === 'error' ? '❌' : '⚠️'} ${i.message}`).join('\n')}${criticalConstraintsSection}
+${issues.map((i) => `- [${i.field}] ${i.severity === "error" ? "❌" : "⚠️"} ${i.message}`).join("\n")}${criticalConstraintsSection}
 
 CRITICAL INSTRUCTIONS - READ CAREFULLY:
 
@@ -665,19 +883,31 @@ Requirements for ALL templates:
 - For reflexive verbs, placeholder includes reflexive pronoun
 
 CEFR ${verb.cefrLevel} Guidelines:
-${verb.cefrLevel === 'A1' ? `- Use simple, concrete contexts (daily activities, basic emotions, common situations)
+${
+  verb.cefrLevel === "A1"
+    ? `- Use simple, concrete contexts (daily activities, basic emotions, common situations)
 - Avoid complex grammatical structures (conditionals with subjunctive, causal constructions)
 - Use common, everyday vocabulary
 - Keep sentences straightforward and direct
-Examples for A1: "____ feliz hoje.", "____ ao mercado.", "____ cansado agora."` : ''}
-${verb.cefrLevel === 'A2' ? `- Use familiar contexts (work, family, shopping, local area)
+Examples for A1: "____ feliz hoje.", "____ ao mercado.", "____ cansado agora."`
+    : ""
+}
+${
+  verb.cefrLevel === "A2"
+    ? `- Use familiar contexts (work, family, shopping, local area)
 - Simple conditionals OK, but avoid nested clauses
 - Vocabulary can be slightly more varied
-Examples for A2: "____ professor na escola.", "____ viajar amanhã.", "____ estudando muito."` : ''}
-${verb.cefrLevel === 'B1' ? `- More complex contexts OK (expressing opinions, describing experiences)
+Examples for A2: "____ professor na escola.", "____ viajar amanhã.", "____ estudando muito."`
+    : ""
+}
+${
+  verb.cefrLevel === "B1"
+    ? `- More complex contexts OK (expressing opinions, describing experiences)
 - Can use conditionals and some subjunctive
 - More sophisticated vocabulary acceptable
-Examples for B1: "____ importante para todos.", "____ participado das reuniões.", "____ considerando a proposta."` : ''}
+Examples for B1: "____ importante para todos.", "____ participado das reuniões.", "____ considerando a proposta."`
+    : ""
+}
 
 Return ONLY valid JSON (no markdown):
 {
@@ -701,13 +931,15 @@ Return ONLY valid JSON (no markdown):
 
       const response = JSON.parse(jsonText.trim());
 
-      if (!response || typeof response !== 'object') {
-        throw new Error('Invalid response structure from Claude');
+      if (!response || typeof response !== "object") {
+        throw new Error("Invalid response structure from Claude");
       }
       verb.sentenceTemplates = response;
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`);
+        throw new Error(
+          `Failed to parse Claude response as JSON: ${responseText.substring(0, 200)}`,
+        );
       }
       throw error;
     }
@@ -715,7 +947,8 @@ Return ONLY valid JSON (no markdown):
 
   /**
    * Regenerates sentences for multiple verbs in a single API call (batch processing)
-   * More efficient than calling regenerateSentences() individually
+   * More efficient than calling regenerateSentencesToSourceFiles() individually
+   * Uses two-step process: generate complete sentences, then replace verb with blank
    *
    * @param verbs Array of verbs to process (recommended batch size: 5-10)
    * @param issuesMap Map of verb infinitive to their validation issues
@@ -723,13 +956,14 @@ Return ONLY valid JSON (no markdown):
    */
   async regenerateSentencesBatch(
     verbs: IntermediateVerb[],
-    issuesMap: Map<string, Issue[]>
+    issuesMap: Map<string, Issue[]>,
   ): Promise<Map<string, number>> {
     const systemPrompt = `You are an expert Brazilian Portuguese linguist. Return ONLY valid JSON with no markdown formatting.`;
 
     // Build Sonnet-specific critical constraints section if using Sonnet
-    const criticalConstraintsSection = this.modelType === 'sonnet'
-      ? `
+    const criticalConstraintsSection =
+      this.modelType === "sonnet"
+        ? `
 
 CRITICAL CONSTRAINTS (you violated these before):
 - Minimum 7 words, ideal 7-15 words
@@ -737,57 +971,83 @@ CRITICAL CONSTRAINTS (you violated these before):
 - Must demonstrate the verb form clearly
 - Avoid overly simple constructions like "Eu sou feliz" (only 3 words!)
 `
-      : '';
+        : "";
 
-    if (this.debug && this.modelType === 'sonnet') {
-      console.log(`[DEBUG] Adding Sonnet-specific critical constraints for batch of ${verbs.length} verbs`);
+    if (this.debug && this.modelType === "sonnet") {
+      console.log(
+        `[DEBUG] Adding Sonnet-specific critical constraints for batch of ${verbs.length} verbs`,
+      );
     }
 
     // Build prompt for all verbs in batch
-    const verbSections = verbs.map((verb, index) => {
-      const issues = issuesMap.get(verb.infinitive) || [];
-      return `
+    const verbSections = verbs
+      .map((verb, index) => {
+        const issues = issuesMap.get(verb.infinitive) || [];
+
+        // Get verb forms for each tense (use "eu" person)
+        const verbForms: Record<string, string> = {};
+        for (const [tense, conjugations] of Object.entries(verb.conjugations)) {
+          const form = conjugations["eu"] || conjugations["voce_ele_ela"];
+          if (form && form !== "-") {
+            verbForms[tense] = form;
+          }
+        }
+
+        return `
 VERB ${index + 1}: ${verb.infinitive} (${verb.translation})
 CEFR Level: ${verb.cefrLevel}
 Reflexive: ${verb.isReflexive || false}
+
+VERB FORMS TO USE (use "eu" person conjugations):
+${Object.entries(verbForms)
+  .map(([tense, form]) => `${tense}: "${form}"`)
+  .join("\n")}
 
 PREVIOUS SENTENCES (HAD ERRORS):
 ${JSON.stringify(verb.sentenceTemplates, null, 2)}
 
 VALIDATION FEEDBACK:
-${issues.map(i => `- [${i.field}] ${i.severity === 'error' ? '❌' : '⚠️'} ${i.message}`).join('\n')}`;
-    }).join('\n\n---\n');
+${issues.map((i) => `- [${i.field}] ${i.severity === "error" ? "❌" : "⚠️"} ${i.message}`).join("\n")}`;
+      })
+      .join("\n\n---\n");
 
-    const prompt = `Generate corrected sentence templates for ${verbs.length} verbs.
+    const prompt = `Generate corrected COMPLETE sentences for ${verbs.length} verbs.
 ${verbSections}${criticalConstraintsSection}
 
 CRITICAL INSTRUCTIONS:
-1. For ERROR-level issues (❌), you MUST fix or change the sentence
-2. The output MUST be DIFFERENT from the input when there are errors
-3. Warning-level issues (⚠️) should be addressed when possible
+1. Generate COMPLETE sentences (NOT templates with blanks)
+   - Use the exact verb forms provided above (e.g., use "estou" for presente, not "____")
+   - The sentence should be complete and grammatically correct
+2. For ERROR-level issues (❌), you MUST fix or change the sentence
+3. The output MUST be DIFFERENT from the input when there are errors
+4. Warning-level issues (⚠️) should be addressed when possible
 
-Requirements for ALL templates:
-- Use "____" (4 underscores) as placeholder for conjugation
-- Templates must work with ANY grammatical person (no "Eu", "Ele", etc.)
+Requirements for ALL sentences:
+- Use the EXACT verb form provided for each tense
+- Sentences must work with the "eu" person (first person singular)
 - 7-15 words per sentence
 - Natural, contextually appropriate for each verb's CEFR level
-- For reflexive verbs, placeholder includes reflexive pronoun
+- For reflexive verbs, include reflexive pronoun (me)
 
 Return ONLY valid JSON (no markdown) with verb infinitives as keys:
 {
   "${verbs[0].infinitive}": {
-    "presente": "sentence with ____",
-    "preteritoPerfeito": "sentence with ____",
-    "preteritoImperfeito": "sentence with ____",
-    "futuroDoPresente": "sentence with ____",
-    "futuroDoPreterito": "sentence with ____",
-    "presenteDoSubjuntivo": "sentence with ____",
-    "preteritoImperfeitoDoSubjuntivo": "sentence with ____",
-    "futuroDoSubjuntivo": "sentence with ____",
-    "imperativo": "sentence with ____",
-    "gerundioParticipio": "sentence with ____"
-  }${verbs.length > 1 ? `,
-  "${verbs[1].infinitive}": { ... }` : ''}
+    "presente": "complete sentence with verb form",
+    "preteritoPerfeito": "complete sentence with verb form",
+    "preteritoImperfeito": "complete sentence with verb form",
+    "futuroDoPresente": "complete sentence with verb form",
+    "futuroDoPreterito": "complete sentence with verb form",
+    "presenteDoSubjuntivo": "complete sentence with verb form",
+    "preteritoImperfeitoDoSubjuntivo": "complete sentence with verb form",
+    "futuroDoSubjuntivo": "complete sentence with verb form",
+    "imperativo": "complete sentence with verb form",
+    "gerundioParticipio": "complete sentence with verb form"
+  }${
+    verbs.length > 1
+      ? `,
+  "${verbs[1].infinitive}": { ... }`
+      : ""
+  }
 }`;
 
     const responseText = await this.callAPI(prompt, systemPrompt);
@@ -800,47 +1060,81 @@ Return ONLY valid JSON (no markdown) with verb infinitives as keys:
 
       parsedResponse = JSON.parse(jsonText.trim());
 
-      if (!parsedResponse || typeof parsedResponse !== 'object') {
-        throw new Error('Invalid response structure from Claude');
+      if (!parsedResponse || typeof parsedResponse !== "object") {
+        throw new Error("Invalid response structure from Claude");
       }
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new Error(`Failed to parse Claude batch response as JSON: ${responseText.substring(0, 200)}`);
+        throw new Error(
+          `Failed to parse Claude batch response as JSON: ${responseText.substring(0, 200)}`,
+        );
       }
       throw error;
     }
 
-    // Update each verb's sentence templates and write to source files
+    // Process each verb: replace verb with blank and write to source files
     const updateCounts = new Map<string, number>();
 
     for (const verb of verbs) {
-      const newTemplates = parsedResponse[verb.infinitive];
+      const completeSentences = parsedResponse[verb.infinitive];
 
-      if (!newTemplates) {
+      if (!completeSentences) {
         if (this.debug) {
-          console.log(`[DEBUG] No templates returned for ${verb.infinitive} in batch response`);
+          console.log(`[DEBUG] No sentences returned for ${verb.infinitive} in batch response`);
         }
         updateCounts.set(verb.infinitive, 0);
         continue;
       }
 
-      // Update verb's sentence templates
-      verb.sentenceTemplates = newTemplates;
-
-      // Write each sentence to source files
+      // Process each complete sentence: replace verb with blank
       let updatedCount = 0;
-      for (const [tense, template] of Object.entries(newTemplates)) {
+      for (const [tense, sentence] of Object.entries(completeSentences)) {
         try {
+          // Get the verb form for this tense (use "eu" person as reference)
+          const tenseConjugations = verb.conjugations[tense];
+          if (!tenseConjugations) {
+            if (this.debug) {
+              console.log(`[DEBUG] No conjugations for ${verb.infinitive}/${tense}`);
+            }
+            continue;
+          }
+
+          // Use "eu" form as the reference form
+          const verbForm = tenseConjugations["eu"] || tenseConjugations["voce_ele_ela"];
+          if (!verbForm || verbForm === "-") {
+            if (this.debug) {
+              console.log(`[DEBUG] No valid verb form for ${verb.infinitive}/${tense}`);
+            }
+            continue;
+          }
+
+          // Step 1: Replace verb with blank using deterministic replacement
+          const { template, metadata } = extractAndReplaceVerb(sentence, verbForm);
+
+          // Step 2: Validate verb placement
+          validateVerbPlacement(template, metadata, {
+            minWordCount: 7,
+          });
+
+          // Step 3: Write to source files with full metadata
           await this.updateSentenceSourceFile(
             verb.infinitive,
             tense,
             template,
-            verb.cefrLevel || 'A1'
+            verb.cefrLevel || "A1",
+            verbForm,
+            {
+              verbPosition: metadata.verbPosition,
+              wordCount: metadata.wordCount,
+              triggerWord: metadata.triggerWord,
+              clausePosition: metadata.clausePosition,
+            },
           );
           updatedCount++;
         } catch (error) {
           if (this.debug) {
-            console.log(`[DEBUG] Failed to update ${verb.infinitive}-${tense}: ${error}`);
+            const errorMsg = error instanceof Error ? error.message : String(error);
+            console.log(`[DEBUG] Failed to update ${verb.infinitive}-${tense}: ${errorMsg}`);
           }
         }
       }

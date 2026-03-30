@@ -17,19 +17,25 @@ Output: `Data/app-data.json` (ready for the app)
 The pipeline uses a two-layer dataset architecture:
 
 ### Source Layer (`data/source/`)
+
 Minimal, version-controlled entities:
+
 - `tenses/` - Tense definitions with base CEFR levels
 - `lemmas/` - Verb metadata (frequency, transitivity, regência)
 - `conjugations/` - Validated forms (simple tenses only)
 - `sentences/` - Exercise templates with typed blanks
 
 ### Derived Layer (`data/derived/`)
+
 Generated, queryable data:
+
 - `conjugations-expanded/` - Simple + compound tenses
 - `forms/` - All forms with computed CEFR levels (lemma × tense × person)
 
 ### Cache Layer (`data/cache/`, `data/sources/`)
+
 Downloaded and cached external data:
+
 - `cache/` - HTML pages from conjugacao.com.br (for reference)
 - `sources/pt_1000verbs.csv` - Verb list from PT_ConjugationTrainer
 
@@ -45,24 +51,15 @@ See `docs/DATASET_ARCHITECTURE.md` for comprehensive documentation.
 The pipeline runs these steps automatically:
 
 **Bootstrap** (automatic, cached):
+
 1. Download verb list CSV (if not cached)
 2. Cache HTML pages from conjugacao.com.br (incremental)
 
-**Dataset Processing**:
-3. Validate source data
-4. Generate compound tenses
-5. Compute CEFR levels
-6. Generate sentences (using Anthropic Sonnet)
-7. Integrate sentences into intermediate format
-8. Validate sentences
+**Dataset Processing**: 3. Validate source data 4. Generate compound tenses 5. Compute CEFR levels 6. Generate sentences (using Anthropic Sonnet) 7. Integrate sentences into intermediate format 8. Validate sentences
 
-**Optional Quality Pass** (with `--opus-validation`):
-9. Opus validation (high-quality error checking)
-10. Apply fixes to source files
-11. Re-integrate and re-validate
+**Optional Quality Pass** (with `--opus-validation`): 9. Opus validation (high-quality error checking) 10. Apply fixes to source files 11. Re-integrate and re-validate
 
-**App Data Generation**:
-12. Build `app-data.json` for production
+**App Data Generation**: 12. Build `app-data.json` for production
 
 ## Usage
 
@@ -189,43 +186,52 @@ node generate-sentences.ts --local --local-url http://localhost:8080
 
 **Recommended model**: Qwen3-32B-Instruct-4bit (MLX format for Mac, GGUF for other platforms)
 
-## Sentence Validation & Fixing
+## Sentence Generation with Auto-Validation
 
-The validation step can use either cloud or local LLM:
+Sentence generation now includes automatic validation and retry with feedback:
 
-### Validate and Fix with Cloud Provider (default)
+### Generate Sentences with Cloud Provider (default)
 
 ```bash
-# Fix verbs with structural errors (uses Claude Opus)
-node validate-and-fix.ts
+# Generate sentences with Anthropic Claude and auto-validation
+node generate-sentences.ts
 
-# Validate ALL verbs (expensive)
-node validate-and-fix.ts --all
+# Test mode (first 5 forms only)
+node generate-sentences.ts --test
 ```
 
-### Validate and Fix with Local LLM
+### Generate Sentences with Local LLM
 
 ```bash
 # Start LM Studio with model loaded on localhost:1234
-node validate-and-fix.ts --local
+node generate-sentences.ts --local
 
-# Validate all verbs with local LLM
-node validate-and-fix.ts --local --all
+# Test mode with local LLM
+node generate-sentences.ts --test --local
 ```
+
+### Auto-Validation Features
+
+- **Quality checks**: Punctuation, length (7-15 words), English word detection, subject pronoun detection
+- **Automatic retry**: Failed sentences are regenerated with validation feedback
+- **Local LLM guardrails**: Includes prompts to prevent thinking tags and markdown output
+- **Progressive improvement**: Retries until no issues remain or no improvement detected (max 3 retries)
 
 ### Provider Configuration
 
 **Cloud (default):**
+
 - Requires `ANTHROPIC_API_KEY`
-- Uses Claude Opus internally (highest quality)
-- Best for production/final quality validation
+- Uses Claude Sonnet for generation
+- Best for production/final quality
 - Maximum accuracy on difficult edge cases
 
 **Local:**
+
 - Requires LM Studio running on `localhost:1234`
 - Set `LOCAL_LLM_URL` to override endpoint
 - Set `LOCAL_LLM_MODEL` to customize model name in logs
-- Free, cost-free validation for large batches
+- Free, cost-effective for large batches
 - Good for development iteration and testing
 
 ### Running the Full Pipeline
@@ -245,6 +251,7 @@ node run-pipeline.ts --local --opus-validation
 ```
 
 The `--local` flag applies to both:
+
 - Sentence generation (Step 4)
 - Validation & fixing (Step 6, if triggered)
 
@@ -271,6 +278,7 @@ This means re-running the pipeline is fast and safe.
 ## Configuration
 
 Edit `config.json` to modify:
+
 - Target verb count
 - CEFR distribution
 - Source URLs
@@ -279,27 +287,35 @@ Edit `config.json` to modify:
 ## Troubleshooting
 
 ### API Key Errors
+
 ```
 Error: ANTHROPIC_API_KEY not set
 ```
+
 Solution: `export ANTHROPIC_API_KEY="your_key"`
 
 ### Network Errors
+
 ```
 Failed to download CSV / HTML
 ```
+
 Solution: Check internet connection, try `--force-refresh`
 
 ### Validation Failures
+
 ```
 Validation found issues
 ```
+
 Solution: Review error messages, run with `--opus-validation` for auto-fix
 
 ### Out of Date Cache
+
 ```
 Verbs seem incorrect
 ```
+
 Solution: Run with `--force-refresh` to re-download external data
 
 ## Development

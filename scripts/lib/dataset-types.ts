@@ -1,22 +1,24 @@
 // scripts/lib/dataset-types.ts
 
 /** CEFR levels from A1 (beginner) to C2 (mastery) */
-export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 /** Person codes for Brazilian Portuguese (4 persons, excluding tu/vós) */
-export type PersonCode = '1s' | '3s' | '1p' | '3p';
+export type PersonCode = "1s" | "3s" | "1p" | "3p";
 
 /** Transitivity classifications */
-export type Transitivity = 'transitive' | 'intransitive' | 'linking' | 'reflexive';
+export type Transitivity = "transitive" | "intransitive" | "linking" | "reflexive";
 
 /** Gender/number agreement keys */
-export type AgreementKey = 'ms' | 'fs' | 'mp' | 'fp';
+export type AgreementKey = "ms" | "fs" | "mp" | "fp";
 
 /** Tense base level definition */
 export interface Tense {
   id: string;
   name: string;
   baseCefrLevel: CefrLevel;
+  /** Which persons are valid for this tense (e.g., imperativo has no 1s) */
+  validPersons: PersonCode[];
 }
 
 /** Lemma metadata */
@@ -50,14 +52,14 @@ export interface Conjugation {
 /** Form blank in sentence template */
 export interface FormBlank {
   position: number;
-  type: 'form';
+  type: "form";
   valid: Array<{ lemma: string; tense: string }>;
 }
 
 /** Vocabulary blank in sentence template (future enhancement) */
 export interface VocabBlank {
   position: number;
-  type: 'vocab';
+  type: "vocab";
   valid: string[];
 }
 
@@ -79,6 +81,10 @@ export interface Sentence {
   slots?: SlotVariants;
   demonstratesRegencia?: string;
   vocabLevel: CefrLevel;
+  /** Scene-setting context for the sentence (e.g., "No restaurante") */
+  sceneSetting?: string;
+  /** Natural English translation of the sentence */
+  translationNatural?: string;
   metadata?: {
     generatedFrom?: string;
     originalTense?: string;
