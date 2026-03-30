@@ -3,6 +3,13 @@
 "streak.days" = "dias seguidos";
 "mastery.percentage" = "dominado";
 "practice.button.start" = "Praticar";
+"practice.card.conjugations" = "Conjugações";
+"practice.card.vocabulary" = "Vocabulário";
+"practice.card.caught_up" = "Tudo em dia!";
+"practice.card.due_one" = "1 cartão pendente";
+"practice.card.due_other %lld" = "%lld cartões pendentes";
+"practice.card.hint" = "Toque duas vezes para praticar";
+"streak.days.label" = "dias seguidos";
 
 /* Practice */
 "answer.placeholder" = "Digite sua resposta";

@@ -3,6 +3,13 @@
 "streak.days" = "day streak";
 "mastery.percentage" = "mastered";
 "practice.button.start" = "Practice";
+"practice.card.conjugations" = "Conjugations";
+"practice.card.vocabulary" = "Vocabulary";
+"practice.card.caught_up" = "All caught up!";
+"practice.card.due_one" = "1 card due";
+"practice.card.due_other %lld" = "%lld cards due";
+"practice.card.hint" = "Double tap to start practice";
+"streak.days.label" = "day streak";
 
 /* Practice */
 "answer.placeholder" = "Type your answer";

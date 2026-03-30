@@ -338,15 +338,9 @@ export async function assembleAppData(): Promise<void> {
   };
 
   // Write to file
-  const paths = [
-    join(__dirname, "../Data/app-data.json"),
-    join(__dirname, "../Packages/ViaVeredaCore/Sources/app-data.json"),
-  ];
-
-  for (const outputPath of paths) {
-    await writeFile(outputPath, JSON.stringify(appData, null, 2));
-    console.log(`\n💾 Output: ${outputPath}`);
-  }
+  const outputPath = join(__dirname, "../Data/app-data.json");
+  await writeFile(outputPath, JSON.stringify(appData, null, 2));
+  console.log(`\n💾 Output: ${outputPath}`);
 }
 
 // ============================================================================

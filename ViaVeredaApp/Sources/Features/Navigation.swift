@@ -32,11 +32,15 @@ final class NavigationRouter {
     /// This is set before navigating to practice and cleared when popping back
     var sessionCards: [AnyCard] = []
 
+    /// The session type for the last started practice session (used for zoom transitions)
+    var lastSessionType: SessionType?
+
     // MARK: - Navigation Actions
 
-    /// Navigate to practice session with the given cards
-    func navigateToPractice(cards: [AnyCard]) {
+    /// Navigate to practice session with the given cards and session type
+    func navigateToPractice(cards: [AnyCard], type: SessionType) {
         sessionCards = cards
+        lastSessionType = type
         path.append(AppDestination.practiceSession)
     }
 
@@ -54,15 +58,17 @@ final class NavigationRouter {
     func popToRoot() {
         path = NavigationPath()
         sessionCards = []
+        lastSessionType = nil
     }
 
     /// Pop the last destination from the stack
     func pop() {
         guard !path.isEmpty else { return }
         path.removeLast()
-        // Clear session cards when popping from practice
+        // Clear session state when popping from practice
         if path.isEmpty {
             sessionCards = []
+            lastSessionType = nil
         }
     }
 }

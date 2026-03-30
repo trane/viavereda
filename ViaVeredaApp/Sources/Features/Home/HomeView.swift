@@ -7,40 +7,45 @@ struct HomeView: View {
     @Environment(\.theme) var theme
     @State private var viewModel: HomeViewModel?
     @State private var router = NavigationRouter()
-
-    // User preferences (would come from UserDefaults/Settings)
-    @State private var selectedLevels: Set<CEFRLevel> = [.a1]
-    @State private var selectedTenses: Set<String> = ["presente"]
+    @Namespace private var practiceTransition
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            ZStack {
-                BackgroundView()
+            VStack(spacing: 24) {
+                Spacer()
 
-                VStack(spacing: 32) {
-                    Spacer()
+                // Streak banner
+                streakBanner
 
-                    statsCard
-
-                    sessionTypeIndicator
-
-                    Button {
-                        Task {
-                            if let vm = viewModel {
-                                let cards = await vm.getSessionCards()
-                                router.navigateToPractice(cards: cards)
-                            }
-                        }
-                    } label: {
-                        practiceButton
-                    }
-                    .disabled(viewModel == nil)
-                    .accessibilityIdentifier("startPracticeButton")
-
-                    Spacer()
+                // Practice cards
+                if viewModel?.conjugationEnabled == true {
+                    PracticeCardView(
+                        title: "practice.card.conjugations",
+                        dueCount: viewModel?.conjugationDueCount ?? 0,
+                        mastery: viewModel?.conjugationMastery ?? 0.0,
+                        color: theme.primary,
+                        accessibilityID: "conjugation",
+                        action: { startPractice(.conjugation) }
+                    )
+                    .matchedTransitionSource(id: "conjugation", in: practiceTransition)
                 }
-                .padding()
+
+                if viewModel?.vocabularyEnabled == true {
+                    PracticeCardView(
+                        title: "practice.card.vocabulary",
+                        dueCount: viewModel?.vocabularyDueCount ?? 0,
+                        mastery: viewModel?.vocabularyMastery ?? 0.0,
+                        color: theme.accent,
+                        accessibilityID: "vocabulary",
+                        action: { startPractice(.vocabulary) }
+                    )
+                    .matchedTransitionSource(id: "vocabulary", in: practiceTransition)
+                }
+
+                Spacer()
             }
+            .padding()
+            .background { BackgroundView() }
             .navigationTitle("Via Vereda")
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -68,6 +73,10 @@ struct HomeView: View {
                 switch destination {
                 case .practiceSession:
                     PracticeSessionView(cards: router.sessionCards)
+                        .navigationTransition(
+                            .zoom(sourceID: router.lastSessionType?.rawValue ?? "conjugation",
+                                  in: practiceTransition)
+                        )
                 case .settings:
                     SettingsView()
                 }
@@ -83,76 +92,28 @@ struct HomeView: View {
         }
     }
 
-    private var statsCard: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 32) {
-                statItem(value: "\(viewModel?.dueCardCount ?? 0)", label: "cards.due")
-                statItem(value: "\(viewModel?.currentStreak ?? 0)", label: "streak.days")
-                statItem(value: String(format: "%.0f%%", viewModel?.mastery ?? 0.0), label: "mastery.percentage")
-            }
-        }
-        .padding()
-        .glassCard()
-    }
+    // MARK: - Subviews
 
-    private func statItem(value: String, label: LocalizedStringKey) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.system(size: 36, weight: .bold, design: .rounded))
+    private var streakBanner: some View {
+        HStack(spacing: 4) {
+            Text("\(viewModel?.currentStreak ?? 0)")
+                .font(.system(size: 24, weight: .bold, design: .rounded))
                 .foregroundStyle(theme.primary)
-                .accessibilityIdentifier("\(label)")
-            Text(label)
+            Text("streak.days")
                 .font(.subheadline)
                 .foregroundStyle(theme.secondaryText)
         }
+        .accessibilityIdentifier("streakBanner")
     }
 
-    private var practiceButton: some View {
-        Text("practice.button.start")
-            .font(.title2.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 56)
-            .background(theme.primary)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
+    // MARK: - Actions
 
-    @ViewBuilder
-    private var sessionTypeIndicator: some View {
-        VStack(spacing: 12) {
-            // Show the due count for the effective session type
-            Text(sessionTypeDescription)
-                .font(.headline)
-                .foregroundStyle(theme.text)
-                .accessibilityIdentifier("sessionTypeIndicator")
-
-            // Show switch button only when both types have due cards
-            if viewModel?.canSwitchSessionType == true {
-                Button {
-                    viewModel?.switchSessionType()
-                } label: {
-                    Text(viewModel?.alternativeSessionTypeLabel ?? "")
-                        .font(.subheadline)
-                        .foregroundStyle(theme.accent)
-                }
-                .accessibilityIdentifier("sessionTypeSwitchButton")
+    private func startPractice(_ type: SessionType) {
+        Task {
+            if let vm = viewModel {
+                let cards = await vm.getSessionCards(for: type)
+                router.navigateToPractice(cards: cards, type: type)
             }
         }
     }
-
-    private var sessionTypeDescription: String {
-        guard let vm = viewModel else { return "" }
-        let count = vm.effectiveDueCount
-        switch vm.effectiveSessionType {
-        case .conjugation:
-            return "\(count) conjugation card\(count == 1 ? "" : "s") due"
-        case .vocabulary:
-            return "\(count) vocabulary card\(count == 1 ? "" : "s") due"
-        }
-    }
-}
-
-#Preview {
-    HomeView()
-        .environment(try! AppDependencies())
 }

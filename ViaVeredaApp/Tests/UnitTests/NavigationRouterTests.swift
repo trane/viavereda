@@ -20,6 +20,7 @@ final class NavigationRouterTests: XCTestCase {
         XCTAssertTrue(router.path.isEmpty, "Initial navigation path should be empty")
         XCTAssertFalse(router.showingSettings, "Settings sheet should not be showing initially")
         XCTAssertTrue(router.sessionCards.isEmpty, "Session cards should be empty initially")
+        XCTAssertNil(router.lastSessionType, "Last session type should be nil initially")
     }
 
     @MainActor
@@ -29,10 +30,11 @@ final class NavigationRouterTests: XCTestCase {
         let testCards: [AnyCard] = []
 
         // When: Navigating to practice
-        router.navigateToPractice(cards: testCards)
+        router.navigateToPractice(cards: testCards, type: .conjugation)
 
-        // Then: Path should contain one element
+        // Then: Path should contain one element and session type should be stored
         XCTAssertEqual(router.path.count, 1, "Path should contain one destination after navigation")
+        XCTAssertEqual(router.lastSessionType, .conjugation, "Last session type should be stored")
     }
 
     @MainActor
@@ -41,7 +43,7 @@ final class NavigationRouterTests: XCTestCase {
         let router = NavigationRouter()
 
         // When: Navigating to practice (with empty cards for test simplicity)
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
 
         // Then: Session cards should be stored (even if empty)
         XCTAssertEqual(router.path.count, 1, "Path should have practice destination")
@@ -76,7 +78,7 @@ final class NavigationRouterTests: XCTestCase {
     func testPopRemovesLastDestination() async throws {
         // Given: A NavigationRouter with a destination
         let router = NavigationRouter()
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
 
         // When: Popping
         router.pop()
@@ -89,13 +91,14 @@ final class NavigationRouterTests: XCTestCase {
     func testPopClearsSessionCardsWhenReturningToRoot() async throws {
         // Given: A NavigationRouter with a practice session
         let router = NavigationRouter()
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
 
         // When: Popping back to root
         router.pop()
 
-        // Then: Session cards should be cleared
+        // Then: Session cards and session type should be cleared
         XCTAssertTrue(router.sessionCards.isEmpty, "Session cards should be cleared after popping to root")
+        XCTAssertNil(router.lastSessionType, "Last session type should be cleared after popping to root")
     }
 
     @MainActor
@@ -114,7 +117,7 @@ final class NavigationRouterTests: XCTestCase {
     func testPopToRootClearsEntirePath() async throws {
         // Given: A NavigationRouter with multiple destinations
         let router = NavigationRouter()
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
         router.path.append(AppDestination.practiceSession) // Add another
 
         // When: Popping to root
@@ -128,13 +131,14 @@ final class NavigationRouterTests: XCTestCase {
     func testPopToRootClearsSessionCards() async throws {
         // Given: A NavigationRouter with practice session
         let router = NavigationRouter()
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
 
         // When: Popping to root
         router.popToRoot()
 
-        // Then: Session cards should be cleared
+        // Then: Session cards and session type should be cleared
         XCTAssertTrue(router.sessionCards.isEmpty, "Session cards should be cleared after popToRoot()")
+        XCTAssertNil(router.lastSessionType, "Last session type should be cleared after popToRoot()")
     }
 
     // MARK: - AppDestination Tests
@@ -174,7 +178,7 @@ final class NavigationRouterTests: XCTestCase {
         let router = NavigationRouter()
 
         // When: Adding various destinations
-        router.navigateToPractice(cards: [])
+        router.navigateToPractice(cards: [], type: .conjugation)
 
         // Then: The path should be usable with NavigationStack
         // This test verifies the NavigationPath compatibility
